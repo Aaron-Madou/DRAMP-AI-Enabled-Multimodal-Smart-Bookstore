@@ -131,7 +131,18 @@
 
   // ---- Book detail (UC-02, UC-05, UC-06) --------------------------------
   function reviewForm(ctx, b) {
-    const { user } = ctx;
+    const { state, user } = ctx;
+
+    if (R.hasReviewed(state, user ? user.id : null, b.id)) {
+        return `
+            <div class="panel">
+                <p class="notice notice--ok">
+                    ${icon('check')}
+                    <span>You have already reviewed this book.</span>
+                </p>
+            </div>
+        `;
+    }
     const who = user ? `as ${esc(user.name)}` : 'as a visitor';
     const radios = [5, 4, 3, 2, 1].map(n =>
       `<input type="radio" id="star-${n}" name="stars" value="${n}" required><label for="star-${n}" title="${n} star${n > 1 ? 's' : ''}"><span class="sr-only">${n} star${n > 1 ? 's' : ''}</span>${icon('star')}</label>`).join('');

@@ -113,12 +113,30 @@
     return { count, masked, blocked: count > CONFIG.TABOO_MASK_MAX };
   }
 
+  function hasReviewed(state, userId, bookId) {
+    const authorKey = userId || 'visitor';
+
+    return state.reviews.some(review =>
+        review.authorKey === authorKey &&
+        review.bookId === bookId
+    );
+}
+
   function addReview(state, { userId, bookId, stars, text, now }) {
     const user = userId ? findUser(state, userId) : null;
     const st = Number(stars);
     if (!Number.isInteger(st) || st < 1 || st > 5 || !state.books.some(b => b.id === bookId)) {
       return { state, outcome: { ok: false, reason: 'invalid' } };
     }
+    if (hasReviewed(state, userId, bookId)) {
+    return {
+        state,
+        outcome: {
+            ok: false,
+            reason: 'duplicate-review'
+        }
+    };
+}
     const check = tabooCheck(String(text || '').trim().slice(0, CONFIG.COMMENT_MAX), state.taboo);
 
     if (check.blocked) { // R6.4 blocked in full; R6.5 warning for RC/VC only
@@ -136,12 +154,11 @@
     const authorKey = user ? user.id : 'visitor';
     const purchaser = !!user && state.purchases.some(p => p.userId === user.id && p.bookId === bookId);
     const authorType = user ? user.type : 'VS';
-    const kept = state.reviews.filter(r => !(r.authorKey === authorKey && r.bookId === bookId));
     const review = {
       id: nextId(state.reviews), bookId, authorKey, authorName: user ? user.name : 'Visitor', authorType,
       stars: st, text: check.masked, weight: reviewWeight(authorType, purchaser), purchaser, date: now,
     };
-    return { state: { ...state, reviews: [...kept, review] }, outcome: { ok: true, blocked: false, masked: check.count } };
+    return { state: { ...state, reviews: [...state.reviews, review] }, outcome: { ok: true, blocked: false, masked: check.count } };
   }
 
   // ---- reopen suspended account (UC-08) -------------------------------
@@ -307,7 +324,7 @@
 
   return {
     CONFIG, levelOf, words, money, toCents, nextId, findUser, replaceUser, isCustomer,
-    deposit, priceFor, statsOf, purchase, reviewWeight, ratingOf, listStatus, tabooCheck, addReview,
+    deposit, priceFor, statsOf, purchase, reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview,
     reopen, topBooks, popularity, hexToRgb, rankByColor, searchBooks, validateBook, addBook, updateBook,
     isFinanceQuestion, retrieve, moodFallback, parseMood, financeReport,
   };

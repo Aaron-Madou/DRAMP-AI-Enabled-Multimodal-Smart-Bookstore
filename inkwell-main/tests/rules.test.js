@@ -182,12 +182,76 @@ test('visitor can review but gets no warnings (warnings apply to RC/VC only)', (
   assert.equal(r.state.users.every(x => x.warnings === 0), true);
 });
 
-test('a second review by the same author replaces the first (no rating spam)', () => {
-  let s = make();
-  s = R.addReview(s, { userId: 'rc', bookId: 1, stars: 5, text: 'a', now: 'd' }).state;
-  s = R.addReview(s, { userId: 'rc', bookId: 1, stars: 1, text: 'b', now: 'd' }).state;
-  assert.equal(s.reviews.length, 1);
-  assert.equal(s.reviews[0].stars, 1);
+test('duplicate review by the same user is rejected', () => {
+    let s = make();
+
+    s = R.addReview(s, {
+        userId: 'rc',
+        bookId: 1,
+        stars: 5,
+        text: 'Excellent book',
+        now: 'd'
+    }).state;
+
+    const result = R.addReview(s, {
+        userId: 'rc',
+        bookId: 1,
+        stars: 1,
+        text: 'Second review',
+        now: 'd'
+    });
+
+    assert.equal(result.outcome.ok, false);
+    assert.equal(result.outcome.reason, 'duplicate-review');
+    assert.equal(result.state.reviews.length, 1);
+    assert.equal(result.state.reviews[0].stars, 5);
+    assert.equal(result.state.reviews[0].text, 'Excellent book');
+});
+
+test('different users can review the same book', () => {
+    let s = make();
+
+    s = R.addReview(s, {
+        userId: 'rc',
+        bookId: 1,
+        stars: 5,
+        text: 'Excellent',
+        now: 'd'
+    }).state;
+
+    const result = R.addReview(s, {
+        userId: 'vc',
+        bookId: 1,
+        stars: 4,
+        text: 'Good book',
+        now: 'd'
+    });
+
+    assert.equal(result.outcome.ok, true);
+    assert.equal(result.state.reviews.length, 2);
+});
+
+test('same user can review different books', () => {
+    let s = make();
+
+    s = R.addReview(s, {
+        userId: 'rc',
+        bookId: 1,
+        stars: 5,
+        text: 'Excellent',
+        now: 'd'
+    }).state;
+
+    const result = R.addReview(s, {
+        userId: 'rc',
+        bookId: 2,
+        stars: 4,
+        text: 'Interesting',
+        now: 'd'
+    });
+
+    assert.equal(result.outcome.ok, true);
+    assert.equal(result.state.reviews.length, 2);
 });
 
 test('purchaser reviews count double (R6.2)', () => {

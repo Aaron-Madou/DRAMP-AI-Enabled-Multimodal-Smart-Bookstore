@@ -137,6 +137,16 @@
       if (box) box.value = text; // let them edit and retry
       return say('#review-feedback', `<p class="notice notice--error">${esc(msg)}</p>`);
     }
+    if (!outcome.ok) {
+    const message = outcome.reason === 'duplicate-review'
+        ? 'You have already reviewed this book.'
+        : 'Your review could not be submitted.';
+
+    return say(
+        '#review-feedback',
+        `<p class="notice notice--error">${esc(message)}</p>`
+    );
+}
     A.commit(state);
     toast(outcome.masked ? `Review posted. ${outcome.masked} banned ${outcome.masked === 1 ? 'word was' : 'words were'} replaced with *.` : 'Review posted.', 'ok');
   }
