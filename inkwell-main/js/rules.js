@@ -51,6 +51,8 @@
     user && user.type === 'VC' ? Math.round(book.price * (1 - CONFIG.VIP_DISCOUNT)) : book.price;
   const hasPurchased = (state, userId, bookId) =>
     state.purchases.some(p => p.userId === userId && p.bookId === bookId);
+  /** Only the buyer reads a book. Suspension does not take back books already paid for. */
+  const canRead = (state, user, bookId) => isCustomer(user) && hasPurchased(state, user.id, bookId);
 
   function statsOf(state, userId) {
     const mine = state.purchases.filter(p => p.userId === userId);
@@ -399,7 +401,7 @@
 
   return {
     CONFIG, levelOf, words, money, toCents, nextId, findUser, replaceUser, isCustomer,
-    deposit, priceFor, statsOf, hasPurchased, purchase, getCart, addToCart, removeFromCart, cartSummary, cartTotal, checkout,
+    deposit, priceFor, statsOf, hasPurchased, canRead, purchase, getCart, addToCart, removeFromCart, cartSummary, cartTotal, checkout,
     reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview,
     reopen, topBooks, popularity, hexToRgb, rankByColor, searchBooks, validateBook, addBook, updateBook,
     isFinanceQuestion, retrieve, moodFallback, parseMood, financeReport,
