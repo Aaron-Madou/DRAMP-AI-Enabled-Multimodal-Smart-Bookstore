@@ -505,6 +505,8 @@ document.addEventListener('input', e => {
 
   if (e.target.id === 'f-author') {
     filterAuthorList(e.target.value);
+    const clearBtn = $('#f-author-clear');
+    if (clearBtn) clearBtn.hidden = e.target.value.trim() === '';
   }
 
   const d = new FormData(f);
@@ -541,6 +543,19 @@ document.addEventListener('mousedown', e => {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
+document.addEventListener('mousedown', e => {
+  const clearBtn = e.target.closest('#f-author-clear');
+  if (!clearBtn) return;
+  e.preventDefault();
+  const input = $('#f-author');
+  if (!input) return;
+
+  input.value = '';
+  clearBtn.hidden = true;
+  input.focus();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
+  
   // New stuff here ^
 
   document.addEventListener('change', e => {
