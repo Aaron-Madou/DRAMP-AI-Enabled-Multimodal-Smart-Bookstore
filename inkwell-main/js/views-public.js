@@ -120,9 +120,18 @@
           ${[... new Set( books. map( b => b. author))]. sort(). map( a => `<li role="option" data-author="${ esc( a)}">${ esc( a)}</li>`). join('')}
           </ul></div></div>
 ` + /* Change is here^ */ `
-
+          <div class="field"><label for="f-year">Publication year</label>
+            <div class="author-combo">
+              <input id="f-year" name="year" type="search" inputmode="numeric" value="${ esc( q. year)}" placeholder="Any year" autocomplete="off">
+              <button type="button" id="f-year-clear" class="author-combo__clear" aria-label="Clear publication year"${ q. year ? '' : ' hidden'}>&times;</button>
+              <ul id="f-year-list" class="author-combo__list" hidden>
+              <li role="option" data-year="">Any year</li>
+              ${[... new Set( books. map( b => b. year))]. sort(( a, b) => b - a). map( y => `<li role="option" data-year="${ y}">${ y}</li>`). join('')}
+              </ul></div></div>
+`+ /*
         <div class="field"><label for="f-year">Publication year</label>
           <select id="f-year" name="year">${ options([... new Set( books. map( b => b. year))]. sort(( a, b) => b - a), q. year, 'Any year')}</select></div>
+          More changes here ^ */ `
         <div class="field"><span class="label">Search by picture</span>
           <input id="f-pic" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" data-change="picture">
           <label for="f-pic" class="btn btn--ghost btn--block" tabindex="0" data-key-activate="f-pic">${icon('image')}<span>Choose a cover or figure</span></label>
