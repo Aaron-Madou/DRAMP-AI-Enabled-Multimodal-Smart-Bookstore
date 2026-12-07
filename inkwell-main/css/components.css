@@ -188,7 +188,8 @@ progress::-moz-progress-bar { background: var(--green); }
   position: relative;
 }
 
-#f-author {
+#f-author,
+#f-year {
   padding-right: 2.2rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231b1a17' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -196,20 +197,22 @@ progress::-moz-progress-bar { background: var(--green); }
   background-size: 12px 12px;
 }
 
-#f-author:not(:placeholder-shown) {
+#f-author:not(:placeholder-shown),
+#f-year:not(:placeholder-shown) {
   background-image: none;
 }
 
-#f-author::-webkit-search-cancel-button {
+#f-author::-webkit-search-cancel-button,
+#f-year::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
 
-#f-author::placeholder {
+#f-author::placeholder,
+#f-year::placeholder {
   color: #1b1a17;
   opacity: 1;
 }
-
 .author-combo__clear {
   position: absolute;
   top: 50%;
