@@ -26,6 +26,12 @@
     [18, 'The Wonderful Wizard of Oz', 'L. Frank Baum', 'Fantasy', 1900, 800, '#2f6b52', 16, 'short light comforting hopeful fantasy quick', 'A Kansas girl and three odd companions walk the yellow brick road to find the Wizard.'],
     [19, 'Strange Case of Dr Jekyll and Mr Hyde', 'Robert Louis Stevenson', 'Horror', 1886, 750, '#3a3a3a', 11, 'short dark suspenseful scary quick night', 'A respectable doctor and a violent stranger share more than a London address.'],
     [20, 'Little Women', 'Louisa May Alcott', 'Literature', 1868, 1200, '#8a4a5a', 17, 'comforting hopeful family gentle warm', 'Four sisters grow up in Massachusetts during the Civil War, each chasing her own dream.'],
+    [21, 'Sense and Sensibility', 'Jane Austen', 'Literature', 1811, 950, '#80455d', 0, 'romantic witty family society', 'The Dashwood sisters navigate love and financial uncertainty with very different temperaments.'],
+    [22, 'The Invisible Man', 'H. G. Wells', 'Science fiction', 1897, 850, '#365565', 0, 'dark science suspenseful quick', 'A scientist makes himself invisible and discovers how difficult it is to live unseen.'],
+    [23, 'Through the Looking-Glass', 'Lewis Carroll', 'Fantasy', 1871, 850, '#655280', 0, 'playful funny fantasy chess', 'Alice steps through a mirror into a world arranged like a giant chessboard.'],
+    [24, 'The Mysterious Affair at Styles', 'Agatha Christie', 'Mystery', 1920, 1050, '#785545', 0, 'mystery detective clever suspenseful', 'Hercule Poirot investigates a poisoning at an English country estate.'],
+    [25, 'The Call of the Wild', 'Jack London', 'Adventure', 1903, 900, '#31556d', 0, 'adventurous nature quick survival', 'A dog named Buck is taken to the Yukon and learns to survive as a sled dog.'],
+    [26, 'The Turn of the Screw', 'Henry James', 'Horror', 1898, 800, '#4c425d', 0, 'gothic dark suspenseful ghost', 'A governess becomes convinced that ghostly figures are threatening two children.'],
   ].map(([id, title, author, category, year, price, color, baseViews, tags, description]) =>
     ({ id, title, author, category, year, price, color, baseViews, tags, description, image: null }));
 
@@ -37,7 +43,7 @@
     const reviewer = (id, name, type, bookId, stars, text, weight = 1, purchaser = false, authorKey = `seed-${id}`) =>
       ({ id, bookId, authorKey, authorName: name, authorType: type, stars, text, weight, purchaser, date: daysAgo(10 - (id % 8)) });
     return {
-      version: 2, session: null,
+      version: 2, catalogExpansion: true, session: null,
       users: [
         { id: 'u1', name: 'Alex Rivera', type: 'RC', balance: 3000, warnings: 0, status: 'active', sample: null },
         { id: 'u2', name: 'Priya Shah', type: 'VC', balance: 6000, warnings: 0, status: 'active', sample: null },
@@ -112,5 +118,25 @@
     return docs;
   }
 
-  NS.Data = { seed, chatDocs };
+  function expandCatalog(state) {
+    if (state.catalogExpansion) return state;
+    const books = [...state.books];
+    let nextId = Math.max(26, ...books.map(book => book.id)) + 1;
+    const ids = new Set([
+      ...books.map(book => book.id),
+      ...['purchases', 'views', 'reviews'].flatMap(key => state[key].map(entry => entry.bookId)),
+      ...state.users.flatMap(user => user.cart || []),
+    ]);
+    for (const book of BOOKS.slice(20)) {
+      if (books.some(existing => existing.title?.toLowerCase() === book.title.toLowerCase() &&
+        existing.author?.toLowerCase() === book.author.toLowerCase())) continue;
+      while (ids.has(nextId)) nextId++;
+      const id = ids.has(book.id) ? nextId++ : book.id;
+      ids.add(id);
+      books.push({ ...book, id });
+    }
+    return { ...state, books, catalogExpansion: true };
+  }
+
+  NS.Data = { seed, expandCatalog, chatDocs };
 })(typeof self !== 'undefined' ? self : this);

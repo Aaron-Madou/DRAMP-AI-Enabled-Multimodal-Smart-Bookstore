@@ -19,7 +19,9 @@
     try {
       const parsed = JSON.parse(raw);
       if (!isValid(parsed)) throw new Error('shape');
-      return { state: parsed, notice: null };
+      const state = NS.Data.expandCatalog(parsed);
+      if (state !== parsed) save(state);
+      return { state, notice: null };
     } catch {
       return { state: NS.Data.seed(), notice: 'The saved data was damaged, so the sample data was restored.' };
     }
