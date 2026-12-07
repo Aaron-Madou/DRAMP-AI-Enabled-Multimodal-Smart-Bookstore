@@ -110,15 +110,13 @@
          <div class="field"><label for="f-author">Author</label>
            <select id="f-author" name="author">${options([...new Set(books.map(b => b.author))].sort(), q.author, 'All authors')}</select></div>
       */ `
-        <div class="field"><label for="f-author">Author</label>
-         <div class="author-combo">
-          <input id="f-author" name="author" type="search" value="${ esc( q. author)}" placeholder="All authors" autocomplete="off">
-          <button type="button" id="f-author-clear" class="author-combo__clear" aria-label="Clear author"${ q. author ? '' : ' hidden'}>&times;</button>
-          <ul id="f-author-list" class="author-combo__list" hidden>
-
-          <li role="option" data-author="">All authors</li>
-          ${[... new Set( books. map( b => b. author))]. sort(). map( a => `<li role="option" data-author="${ esc( a)}">${ esc( a)}</li>`). join('')}
-          </ul></div></div>
+          <div class="field"><label for="f-author">Author</label>
+          <div class="author-combo">
+            <input id="f-author" name="author" type="search" value="${ esc( q. author)}" placeholder="All authors" autocomplete="off">
+            <ul id="f-author-list" class="author-combo__list" hidden>
+            <li role="option" data-author="">All authors</li>
+            ${[... new Set( books. map( b => b. author))]. sort(). map( a => `<li role="option" data-author="${ esc( a)}">${ esc( a)}</li>`). join('')}
+            </ul></div></div>
 ` + /* Change is here^ */ `
 
         <div class="field"><label for="f-year">Publication year</label>
