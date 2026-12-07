@@ -529,3 +529,76 @@ test('a suspended customer can still read what they already bought', () => {
   const s = R.replaceUser(s0, { ...u(s0, 'rc'), status: 'suspended' });
   assert.equal(R.canRead(s, u(s, 'rc'), 1), true);
 });
+
+// ---- payment cards -------------------------------------------------------
+const NOW = new Date('2026-06-15T12:00:00Z');
+const visa = (over = {}) => ({ name: 'Alex Rivera', number: '4242 4242 4242 4242', expMonth: 12, expYear: 2030, ...over });
+
+test('a valid card is added and only brand, last 4 and expiry are kept', () => {
+  const res = R.addCard(make(), 'rc', visa(), NOW);
+  assert.equal(res.ok, true);
+  const [card] = R.getCards(res.state, 'rc');
+  assert.equal(card.brand, 'Visa');
+  assert.equal(card.last4, '4242');
+  assert.equal(JSON.stringify(res.state).includes('4242424242424242'), false);
+  assert.equal('number' in card, false);
+});
+
+test('card numbers failing the Luhn check are refused', () => {
+  const res = R.addCard(make(), 'rc', visa({ number: '4242 4242 4242 4241' }), NOW);
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.number);
+  assert.equal(R.getCards(res.state, 'rc').length, 0);
+});
+
+test('expired cards are refused but the current month is fine', () => {
+  assert.ok(R.addCard(make(), 'rc', visa({ expMonth: 5, expYear: 2026 }), NOW).errors.expiry);
+  assert.equal(R.addCard(make(), 'rc', visa({ expMonth: 6, expYear: 2026 }), NOW).ok, true);
+});
+
+test('missing name and bad month are reported per field', () => {
+  const res = R.addCard(make(), 'rc', visa({ name: ' ', expMonth: 13 }), NOW);
+  assert.ok(res.errors.name);
+  assert.ok(res.errors.expiry);
+});
+
+test('the same card cannot be added twice', () => {
+  const once = R.addCard(make(), 'rc', visa(), NOW).state;
+  const twice = R.addCard(once, 'rc', visa(), NOW);
+  assert.equal(twice.ok, false);
+  assert.equal(R.getCards(twice.state, 'rc').length, 1);
+});
+
+test('no more than 5 cards per customer', () => {
+  const numbers = ['4242424242424242', '5555555555554444', '378282246310005', '6011111111111117', '4012888888881881', '4111111111111111'];
+  let s = make();
+  numbers.slice(0, 5).forEach(n => { s = R.addCard(s, 'rc', visa({ number: n }), NOW).state; });
+  const sixth = R.addCard(s, 'rc', visa({ number: numbers[5] }), NOW);
+  assert.equal(sixth.ok, false);
+  assert.equal(R.getCards(sixth.state, 'rc').length, 5);
+});
+
+test('brands are detected from the number', () => {
+  assert.equal(R.cardBrand('5555555555554444'), 'Mastercard');
+  assert.equal(R.cardBrand('378282246310005'), 'Amex');
+  assert.equal(R.cardBrand('6011111111111117'), 'Discover');
+});
+
+test('a card can be removed, and only from its owner', () => {
+  const s = R.addCard(make(), 'rc', visa(), NOW).state;
+  const id = R.getCards(s, 'rc')[0].id;
+  assert.equal(R.removeCard(s, 'vc', id).ok, false);
+  const gone = R.removeCard(s, 'rc', id);
+  assert.equal(gone.ok, true);
+  assert.equal(R.getCards(gone.state, 'rc').length, 0);
+});
+
+test('only customers can hold cards', () => {
+  assert.equal(R.addCard(make(), 'su', visa(), NOW).ok, false);
+});
+
+test('adding a card does not change the original state', () => {
+  const s = make();
+  R.addCard(s, 'rc', visa(), NOW);
+  assert.equal(R.getCards(s, 'rc').length, 0);
+});

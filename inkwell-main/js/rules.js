@@ -46,6 +46,64 @@
     return { state: replaceUser(state, { ...user, balance: user.balance + cents }), ok: true };
   }
 
+  // ---- payment cards ----------------------------------------------------
+  // Demo only: a real store would hand the number to a payment provider. We keep brand, last 4 and expiry.
+  const MAX_CARDS = 5;
+  const getCards = (state, userId) => (findUser(state, userId) || {}).cards || [];
+
+  function cardBrand(digits) {
+    if (/^4/.test(digits)) return 'Visa';
+    if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(digits)) return 'Mastercard';
+    if (/^3[47]/.test(digits)) return 'Amex';
+    if (/^(6011|65)/.test(digits)) return 'Discover';
+    return 'Card';
+  }
+
+  function luhnOk(digits) {
+    let sum = 0;
+    for (let i = 0; i < digits.length; i++) {
+      let n = Number(digits[digits.length - 1 - i]);
+      if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+    }
+    return sum % 10 === 0;
+  }
+
+  function validateCard(input, now = new Date()) {
+    const errors = {};
+    const digits = String(input.number || '').replace(/[\s-]/g, '');
+    const month = Number(input.expMonth);
+    const year = Number(input.expYear);
+    if (!String(input.name || '').trim()) errors.name = 'Enter the name on the card.';
+    if (!/^\d{13,19}$/.test(digits) || !luhnOk(digits)) errors.number = 'Enter a valid card number.';
+    if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year)) errors.expiry = 'Enter a valid expiry date.';
+    else if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) errors.expiry = 'That card has expired.';
+    if (Object.keys(errors).length) return { ok: false, errors };
+    return { ok: true, card: { name: String(input.name).trim(), brand: cardBrand(digits), last4: digits.slice(-4), expMonth: month, expYear: year } };
+  }
+
+  function addCard(state, userId, input, now = new Date()) {
+    const user = findUser(state, userId);
+    if (!isCustomer(user)) return { state, ok: false, errors: { form: 'Only customers can save cards.' } };
+    const checked = validateCard(input, now);
+    if (!checked.ok) return { state, ok: false, errors: checked.errors };
+    const cards = getCards(state, userId);
+    if (cards.length >= MAX_CARDS) return { state, ok: false, errors: { form: `You can save up to ${MAX_CARDS} cards. Remove one first.` } };
+    const { brand, last4, expMonth, expYear } = checked.card;
+    if (cards.some(c => c.brand === brand && c.last4 === last4 && c.expMonth === expMonth && c.expYear === expYear)) {
+      return { state, ok: false, errors: { number: 'That card is already saved.' } };
+    }
+    const card = { id: nextId(cards), ...checked.card };
+    return { state: replaceUser(state, { ...user, cards: [...cards, card] }), ok: true };
+  }
+
+  function removeCard(state, userId, cardId) {
+    const user = findUser(state, userId);
+    const cards = getCards(state, userId);
+    if (!isCustomer(user) || !cards.some(c => c.id === cardId)) return { state, ok: false, error: 'Card not found.' };
+    return { state: replaceUser(state, { ...user, cards: cards.filter(c => c.id !== cardId) }), ok: true };
+  }
+
   // ---- purchase (UC-05) ------------------------------------------------
   const priceFor = (user, book) =>
     user && user.type === 'VC' ? Math.round(book.price * (1 - CONFIG.VIP_DISCOUNT)) : book.price;
@@ -401,6 +459,7 @@
 
   return {
     CONFIG, levelOf, words, money, toCents, nextId, findUser, replaceUser, isCustomer,
+    MAX_CARDS, getCards, cardBrand, validateCard, addCard, removeCard,
     deposit, priceFor, statsOf, hasPurchased, canRead, purchase, getCart, addToCart, removeFromCart, cartSummary, cartTotal, checkout,
     reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview,
     reopen, topBooks, popularity, hexToRgb, rankByColor, searchBooks, validateBook, addBook, updateBook,
