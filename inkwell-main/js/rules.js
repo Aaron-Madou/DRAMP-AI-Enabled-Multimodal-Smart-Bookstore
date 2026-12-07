@@ -356,7 +356,7 @@
       return terms.every(t => hay.includes(t)) &&
         (!category || b.category === category) &&
         (!author || b. author. toLowerCase(). startsWith( author. trim(). toLowerCase())) &&
-        (!year || b.year === Number(year)) &&
+        (!year || String( b. year). startsWith( String( year). trim())) &&
         (!ids || ids.has(b.id));
     });
   }
