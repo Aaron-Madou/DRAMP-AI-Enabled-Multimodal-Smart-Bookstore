@@ -182,3 +182,35 @@ progress::-moz-progress-bar { background: var(--green); }
 .card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line, currentColor); }
 .card-form { margin-top: var(--s-4); }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+
+/* New stuff */
+.author-combo {
+  position: relative;
+}
+
+.author-combo__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--paper, #fffdf8);
+  border: 1px solid var(--line, #c8c2b6);
+  border-radius: var(--r-sm, 8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  z-index: 50;
+}
+
+.author-combo__list li {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.author-combo__list li:hover {
+  background: var(--ink, #1f5d50);
+  color: #fffdf8;
+}
