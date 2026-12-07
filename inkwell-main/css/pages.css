@@ -168,6 +168,9 @@ label.btn { cursor: pointer; }
   .detail__cover { justify-self: start; width: min(340px, 100%); }
 
   .auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .auth--register { grid-template-rows: auto 1fr; }
+  .auth--register .auth__sample { grid-column: 2; grid-row: 1 / span 2; }
+  .auth--register .auth__submit { grid-column: 1; grid-row: 2; }
   .cart { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .mood-item { grid-template-columns: 88px minmax(0, 1fr) auto; }
   .mood-item .cover { width: 88px; }
