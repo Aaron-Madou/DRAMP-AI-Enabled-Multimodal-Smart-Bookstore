@@ -18,6 +18,8 @@ The suggested phrase is “Inkwell is my smart bookstore.” Using the same phra
 
 ## Verification
 
+Live microphone test by Mohamed Aboseria (@Maboseria1): I tested voice registration and sign-in in Chrome on macOS. I registered a test account by voice, signed out, and successfully signed back into the same account by voice.
+
 Run `node --test tests/*.test.js`. The voice tests cover silence, matching, and ambiguous samples using synthetic audio. Test registration and sign-in with a real microphone on the presentation laptop.
 
 ## Short speaking script
