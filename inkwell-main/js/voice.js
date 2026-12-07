@@ -1,4 +1,5 @@
 /* Local voice matching for the classroom demo. Only the feature vector is saved. */
+// Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else (root.Inkwell = root.Inkwell || {}).Voice = factory();
