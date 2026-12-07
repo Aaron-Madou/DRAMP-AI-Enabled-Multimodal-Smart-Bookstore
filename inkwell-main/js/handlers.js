@@ -483,15 +483,15 @@
   //   paintResults();
   // });
 
-function filterComboList(inputId, listId, attrName, query) {
-  const list = $(listId);
+  function filterAuthorList(query) {
+  const list = $('#f-author-list');
   if (!list) return;
   const term = query.trim().toLowerCase();
   let visible = 0;
 
-  list.querySelectorAll(`li[${attrName}]`).forEach(li => {
-    const val = li.getAttribute(attrName);
-    const match = val === '' ? term === '' : val.toLowerCase().startsWith(term);
+  list.querySelectorAll('li[data-author]').forEach(li => {
+    const author = li.dataset.author;
+    const match = author === '' ? term === '' : author.toLowerCase().startsWith(term);
     li.hidden = !match;
     if (match) visible++;
   });
@@ -504,12 +504,8 @@ document.addEventListener('input', e => {
   if (!f) return;
 
   if (e.target.id === 'f-author') {
-    filterComboList('f-author', '#f-author-list', 'data-author', e.target.value);
+    filterAuthorList(e.target.value);
     const clearBtn = $('#f-author-clear');
-    if (clearBtn) clearBtn.hidden = e.target.value.trim() === '';
-  } else if (e.target.id === 'f-year') {
-    filterComboList('f-year', '#f-year-list', 'data-year', e.target.value);
-    const clearBtn = $('#f-year-clear');
     if (clearBtn) clearBtn.hidden = e.target.value.trim() === '';
   }
 
@@ -518,73 +514,46 @@ document.addEventListener('input', e => {
     q: d.get('q').trim(),
     category: d.get('category'),
     author: d.get('author').trim(),
-    year: d.get('year').trim(),
+    year: d.get('year'),
   };
   paintResults();
 });
 
 document.addEventListener('focusin', e => {
-  if (e.target.id === 'f-author') filterComboList('f-author', '#f-author-list', 'data-author', e.target.value);
-  if (e.target.id === 'f-year') filterComboList('f-year', '#f-year-list', 'data-year', e.target.value);
+  if (e.target.id === 'f-author') filterAuthorList(e.target.value);
 });
 
 document.addEventListener('focusout', e => {
   if (e.target.id === 'f-author') {
     const list = $('#f-author-list');
     if (list) list.hidden = true;
-  } else if (e.target.id === 'f-year') {
-    const list = $('#f-year-list');
-    if (list) list.hidden = true;
   }
 });
 
 document.addEventListener('mousedown', e => {
-  const authorOpt = e.target.closest('#f-author-list li[data-author]');
-  if (authorOpt) {
-    e.preventDefault();
-    const input = $('#f-author');
-    const list = $('#f-author-list');
-    if (!input) return;
-    input.value = authorOpt.dataset.author;
-    if (list) list.hidden = true;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    return;
-  }
+  const option = e.target.closest('#f-author-list li[data-author]');
+  if (!option) return;
+  e.preventDefault();
+  const input = $('#f-author');
+  const list = $('#f-author-list');
+  if (!input) return;
 
-  const yearOpt = e.target.closest('#f-year-list li[data-year]');
-  if (yearOpt) {
-    e.preventDefault();
-    const input = $('#f-year');
-    const list = $('#f-year-list');
-    if (!input) return;
-    input.value = yearOpt.dataset.year;
-    if (list) list.hidden = true;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    return;
-  }
+  input.value = option.dataset.author;
+  if (list) list.hidden = true;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
-  const clearAuthor = e.target.closest('#f-author-clear');
-  if (clearAuthor) {
-    e.preventDefault();
-    const input = $('#f-author');
-    if (!input) return;
-    input.value = '';
-    clearAuthor.hidden = true;
-    input.focus();
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    return;
-  }
+document.addEventListener('mousedown', e => {
+  const clearBtn = e.target.closest('#f-author-clear');
+  if (!clearBtn) return;
+  e.preventDefault();
+  const input = $('#f-author');
+  if (!input) return;
 
-  const clearYear = e.target.closest('#f-year-clear');
-  if (clearYear) {
-    e.preventDefault();
-    const input = $('#f-year');
-    if (!input) return;
-    input.value = '';
-    clearYear.hidden = true;
-    input.focus();
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  input.value = '';
+  clearBtn.hidden = true;
+  input.focus();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
 });
   
   // New stuff here ^
