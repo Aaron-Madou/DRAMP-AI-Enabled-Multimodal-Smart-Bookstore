@@ -503,15 +503,20 @@ document.addEventListener('input', e => {
   const f = e.target.closest('form[data-form=browse]');
   if (!f) return;
 
+  const d = new FormData(f);
+  const typedAuthor = d.get('author').trim();
+
   if (e.target.id === 'f-author') {
-    filterAuthorList(e.target.value);
+    filterAuthorList(typedAuthor);
+    const exactMatch = Array.from(document.querySelectorAll('#f-author-list li[data-author]'))
+      .some(li => li.dataset.author.toLowerCase() === typedAuthor.toLowerCase());
+    if (typedAuthor !== '' && !exactMatch) return;
   }
 
-  const d = new FormData(f);
   app.ui.query = {
     q: d.get('q').trim(),
     category: d.get('category'),
-    author: d.get('author').trim(),
+    author: typedAuthor,
     year: d.get('year'),
   };
   paintResults();
