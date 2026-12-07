@@ -189,15 +189,11 @@ progress::-moz-progress-bar { background: var(--green); }
 }
 
 #f-author {
-  padding-right: 2.2rem;
+  padding-right: 3.2rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231b1a17' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
   background-size: 12px 12px;
-}
-
-#f-author:not(:placeholder-shown) {
-  background-image: none;
 }
 
 #f-author::-webkit-search-cancel-button {
@@ -205,22 +201,17 @@ progress::-moz-progress-bar { background: var(--green); }
   appearance: none;
 }
 
-#f-author::placeholder {
-  color: #1b1a17;
-  opacity: 1;
-}
-
 .author-combo__clear {
   position: absolute;
   top: 50%;
-  right: 0.5rem;
+  right: 1.75rem;
   transform: translateY(-50%);
   border: 0;
   background: transparent;
   color: #5c584f;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   line-height: 1;
-  padding: 2px 6px;
+  padding: 2px 5px;
   cursor: pointer;
 }
 
