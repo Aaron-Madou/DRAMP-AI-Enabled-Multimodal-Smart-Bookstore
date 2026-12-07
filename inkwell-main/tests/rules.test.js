@@ -109,11 +109,47 @@ test('suspended account cannot buy', () => {
   assert.equal(R.purchase(s, 'rc', 1, 'd').outcome.ok, false);
 });
 
+// ---- no repeat purchases ----------------------------------------------
+test('buying a book you already own is refused, with no charge and no fine', () => {
+  const owned = R.purchase(make(), 'rc', 1, 'd').state;
+  const r = R.purchase(owned, 'rc', 1, 'd');
+  assert.equal(r.outcome.ok, false);
+  assert.equal(r.outcome.reason, 'already-owned');
+  assert.equal(u(r.state, 'rc').balance, u(owned, 'rc').balance);
+  assert.equal(r.state.purchases.length, 1);
+  assert.equal(r.state.fines.length, 0);
+});
+
+test('an owned book is refused even when the balance is too low, so no fine is charged', () => {
+  const owned = R.purchase(make(), 'rc', 1, 'd').state;
+  const broke = { ...owned, users: owned.users.map(x => (x.id === 'rc' ? { ...x, balance: 0 } : x)) };
+  const r = R.purchase(broke, 'rc', 1, 'd');
+  assert.equal(r.outcome.reason, 'already-owned');
+  assert.equal(u(r.state, 'rc').balance, 0);
+  assert.equal(u(r.state, 'rc').status, 'active');
+  assert.equal(r.state.fines.length, 0);
+});
+
+test('VIP customers cannot buy a book twice either', () => {
+  const owned = R.purchase(make(), 'vc', 2, 'd').state;
+  assert.equal(R.purchase(owned, 'vc', 2, 'd').outcome.reason, 'already-owned');
+});
+
+test('owning one book does not block buying a different one', () => {
+  const owned = R.purchase(make(), 'rc', 1, 'd').state;
+  assert.equal(R.purchase(owned, 'rc', 3, 'd').outcome.ok, true);
+});
+
+test('a book owned by one customer can still be bought by another', () => {
+  const owned = R.purchase(make(), 'rc', 1, 'd').state;
+  assert.equal(R.purchase(owned, 'vc', 1, 'd').outcome.ok, true);
+});
+
 test('RC is promoted on the 4th purchase (more than 3) (R5.7)', () => {
   let s = make();
-  for (let i = 0; i < 3; i++) s = R.purchase(s, 'rc', 1, 'd').state;
+  for (const id of [1, 2, 3]) s = R.purchase(s, 'rc', id, 'd').state;
   assert.equal(u(s, 'rc').type, 'RC');
-  const r = R.purchase(s, 'rc', 1, 'd');
+  const r = R.purchase(s, 'rc', 4, 'd');
   assert.equal(r.outcome.promoted, true);
   assert.equal(u(r.state, 'rc').type, 'VC');
 });
