@@ -65,9 +65,50 @@
     }
   }
 
-  function faceLogin() {
+  // Blink liveness check (Task #10): the face match only runs after a real blink, so a photo cannot sign in.
+  const LIVENESS_PROMPTS = {
+    waiting: 'Look at the camera with your eyes open...',
+    ready: 'Now blink once.',
+    closed: 'Blink seen, hold still...',
+  };
+  const LIVENESS_FAILURES = {
+    timeout: 'We could not see you blink. Face the camera in good light, keep your eyes open, then press the button and blink once.',
+    'multiple-faces': 'Only one face can be in front of the camera. Ask others to step aside and try again.',
+    'model-missing': 'The blink check is not set up on this computer yet (face_landmarker.task is missing from vendor/mediapipe). Use a voice sample or a demo account.',
+    unavailable: 'The blink check could not start, so face sign-in is switched off for now. Use a voice sample or a demo account.',
+  };
+  let liveBusy = false;
+  /** Runs the blink check on the camera preview. Resolves true only when a live blink was seen. */
+  async function confirmLive() {
+    if (liveBusy) return false;
+    liveBusy = true;
+    const video = $('#cam-video');
+    const stream = app.stream;
+    const scanBtn = $('#scan-btn');
+    if (scanBtn) scanBtn.disabled = true;
+    say('#cam-status', LIVENESS_PROMPTS.waiting);
+    try {
+      const res = await NS.Liveness.runBlinkCheck(video, {
+        isActive: () => app.stream === stream && video.isConnected, // camera turned off or page changed: stop
+        onPhase: s => { if (LIVENESS_PROMPTS[s.phase]) say('#cam-status', LIVENESS_PROMPTS[s.phase]); },
+      });
+      if (res.ok) { say('#cam-status', 'Blink confirmed.'); return true; }
+      if (res.reason !== 'stopped') say('#cam-status', LIVENESS_FAILURES[res.reason] || LIVENESS_FAILURES.unavailable);
+      return false;
+    } catch (e) {
+      say('#cam-status', LIVENESS_FAILURES[e && e.code] || LIVENESS_FAILURES.unavailable);
+      return false;
+    } finally {
+      liveBusy = false;
+      const btn = $('#scan-btn');
+      if (btn && app.stream) btn.disabled = false;
+    }
+  }
+
+  async function faceLogin() {
     const video = $('#cam-video');
     if (!app.stream || !video.videoWidth) return say('#cam-status', 'Turn on the camera first.');
+    if (!(await confirmLive())) return;
     const hit = NS.Biometric.nearest(NS.Biometric.frameSignature(video), app.state.users);
     if (!hit) return say('#cam-status', 'We did not recognise that face. Centre it in good light and try again.'); // R3.6: no account hints
     const u = R.findUser(app.state, hit.id);
@@ -75,9 +116,10 @@
     signIn(u.id);
   }
 
-  function faceCapture() {
+  async function faceCapture() {
     const video = $('#cam-video');
     if (!app.stream || !video.videoWidth) return say('#cam-status', 'Turn on the camera first.');
+    if (!(await confirmLive())) return say('#sample-state', 'No sample saved. Blink once when asked.');
     const sig = NS.Biometric.frameSignature(video);
     if (NS.Biometric.nearest(sig, app.state.users)) return say('#sample-state', 'That face is already registered. Sign in instead.');
     app.ui.pendingSample = sig;

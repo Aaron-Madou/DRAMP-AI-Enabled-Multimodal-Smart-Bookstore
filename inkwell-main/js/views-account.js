@@ -14,7 +14,7 @@
       <button type="button" class="btn btn--ghost" data-action="cam-start">${icon('camera')}<span>Turn on camera</span></button>
       ${primary}
     </div>
-    <p id="cam-status" class="hint" role="status">Face data stays on this computer.</p>`;
+    <p id="cam-status" class="hint" role="status">You will be asked to blink once. Face data stays on this computer.</p>`;
 
   // Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
   const voicePanel = action => `
