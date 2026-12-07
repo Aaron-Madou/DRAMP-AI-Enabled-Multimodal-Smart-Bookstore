@@ -66,6 +66,7 @@
   function account({ state, user }) {
     const st = R.statsOf(state, user.id);
     const history = state.purchases.filter(p => p.userId === user.id).slice().reverse();
+    const cards = R.getCards(state, user.id);
     const isVip = user.type === 'VC';
     const needBuys = Math.max(0, R.CONFIG.PROMOTE_AFTER_PURCHASES + 1 - st.count);
     const needSpend = Math.max(0, R.CONFIG.PROMOTE_AFTER_SPENT + 1 - st.spent);
@@ -89,6 +90,21 @@
           ${isVip ? `<p class="badge badge--vip">${icon('crown')} VIP &middot; 10% off every purchase</p>`
             : `<label class="meter-label" for="vip-meter">${needBuys ? `${needBuys} more ${needBuys === 1 ? 'purchase' : 'purchases'}` : 'Purchase target met'}, or ${R.money(needSpend)} more spent, makes you VIP.</label>
                <progress id="vip-meter" max="${R.CONFIG.PROMOTE_AFTER_PURCHASES + 1}" value="${Math.min(st.count, R.CONFIG.PROMOTE_AFTER_PURCHASES + 1)}"></progress>`}
+        </section>
+        <section class="panel" aria-labelledby="cards-h"><h2 id="cards-h">Payment cards</h2>
+          ${cards.length ? `<ul class="cards">${cards.map(c => `<li class="card-row"><span><strong>${esc(c.brand)}</strong> ending ${esc(c.last4)}<span class="muted"> &middot; expires ${String(c.expMonth).padStart(2, '0')}/${c.expYear}</span></span>
+            <button type="button" class="btn btn--ghost" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
+            : '<p class="muted">No cards saved.</p>'}
+          ${cards.length < R.MAX_CARDS ? `<form data-form="card" class="card-form" novalidate>
+            <div class="field"><label for="card-name">Name on card</label><input id="card-name" name="name" autocomplete="cc-name" required></div>
+            <div class="field"><label for="card-number">Card number</label><input id="card-number" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" required></div>
+            <div class="field-row">
+              <div class="field"><label for="card-month">Month</label><input id="card-month" name="expMonth" type="number" inputmode="numeric" min="1" max="12" autocomplete="cc-exp-month" placeholder="MM" required></div>
+              <div class="field"><label for="card-year">Year</label><input id="card-year" name="expYear" type="number" inputmode="numeric" min="2000" max="2100" autocomplete="cc-exp-year" placeholder="YYYY" required></div>
+            </div>
+            <button class="btn btn--primary" type="submit">${icon('plus')}<span>Add card</span></button>
+            <div id="card-feedback" role="alert"></div></form>` : `<p class="hint">You have ${R.MAX_CARDS} cards, the most you can save. Remove one to add another.</p>`}
+          <p class="hint">Demo only. We keep the brand, last 4 digits and expiry. The full number is never saved.</p>
         </section>
         <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Purchase history</h2>
           ${history.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Book</th><th scope="col">Paid</th><th scope="col">Date</th></tr></thead><tbody>
