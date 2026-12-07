@@ -84,6 +84,12 @@
   }
 
   // ---- purchase (UC-05) ------------------------------------------------
+  function purchaseWarning(user, total) {
+    return user.balance < total
+      ? `<p class="notice notice--warn">${icon('alert')}<span>Your balance is lower than the total. If you confirm, Inkwell will refuse the purchase and charge a ${R.money(R.CONFIG.FINE)} fine.</span></p>`
+      : '';
+  }
+
   function confirmBuy(id) {
     const { state, user } = A.ctx();
     const b = state.books.find(x => x.id === id);
@@ -94,29 +100,95 @@
       <dl class="sum"><div><dt>List price</dt><dd>${R.money(b.price)}</dd></div>
         ${price !== b.price ? `<div><dt>VIP discount (10%)</dt><dd>-${R.money(b.price - price)}</dd></div>` : ''}
         <div class="sum__total"><dt>You pay</dt><dd>${R.money(price)}</dd></div><div><dt>Your balance</dt><dd>${R.money(user.balance)}</dd></div></dl>
-      ${user.balance < price ? `<p class="notice notice--warn">${icon('alert')}<span>Your balance is lower than the price. The sale will be refused and a ${R.money(R.CONFIG.FINE)} fine charged.</span></p>` : ''}
+      ${purchaseWarning(user, price)}
       <div class="row"><button class="btn btn--primary" data-action="confirm-buy" data-id="${id}">Confirm purchase</button><button class="btn btn--ghost" data-action="close">Cancel</button></div>`);
+  }
+
+  function finishPurchase({ state: next, outcome }, description) {
+    if (outcome.ok) {
+      A.commit(next);
+      return openDialog('Purchase complete', `<p>You bought <strong>${esc(description)}</strong> for ${R.money(outcome.paid)}. Your new balance is <strong>${R.money(outcome.balance)}</strong>.</p>
+        ${outcome.promoted ? `<p class="notice notice--ok">${icon('crown')}<span>You are now a VIP customer. You get 10% off future purchases.</span></p>` : ''}
+        <div class="row"><a class="btn btn--primary" href="#/account" data-action="close">View account</a><button class="btn btn--ghost" data-action="close">Keep browsing</button></div>`);
+    }
+    if (outcome.reason !== 'insufficient') {
+      const messages = {
+        'empty-cart': 'Your cart is empty.',
+        'unknown-book': 'Remove unavailable books from your cart and try again.',
+        'already-owned': 'Remove books you already own from your cart and try again.',
+        'invalid-amount': 'The purchase amount or balance is invalid.',
+      };
+      return toast(messages[outcome.reason] || 'That purchase is not possible right now.', 'error');
+    }
+    if (outcome.suspended) { // R5.5: suspended at once, so end the session and show the popup
+      const leavingCart = A.route().name === 'cart';
+      A.commit({ ...next, session: null }, { paint: !leavingCart });
+      if (leavingCart) A.go('#/');
+      return suspendedDialog(`Your balance is ${R.money(outcome.balance)} after a ${R.money(outcome.fine)} fine, so your account is suspended.`);
+    }
+    A.commit(next);
+    openDialog('Purchase refused', `<p class="notice notice--error">${icon('alert')}<span>Your balance could not cover the total. A ${R.money(outcome.fine)} fine was charged.</span></p>
+      <p>Your new balance is <strong>${R.money(outcome.balance)}</strong>.</p>
+      <div class="row"><a class="btn btn--primary" href="#/account" data-action="close">Add funds</a><button class="btn btn--ghost" data-action="close">Understood</button></div>`);
   }
 
   function buy(id) {
     const { state, user } = A.ctx();
     const b = state.books.find(x => x.id === id);
     if (!user || !b) return;
-    const { state: next, outcome } = R.purchase(state, user.id, id, nowIso());
-    if (outcome.ok) {
-      A.commit(next);
-      return openDialog('Purchase complete', `<p>You bought <strong>${esc(b.title)}</strong> for ${R.money(outcome.paid)}. New balance: <strong>${R.money(outcome.balance)}</strong>.</p>
-        ${outcome.promoted ? `<p class="notice notice--ok">${icon('crown')}<span>You are now a VIP customer. Every purchase is 10% off.</span></p>` : ''}
-        <div class="row"><a class="btn btn--primary" href="#/account" data-action="close">View account</a><button class="btn btn--ghost" data-action="close">Keep browsing</button></div>`);
+    finishPurchase(R.purchase(state, user.id, id, nowIso()), b.title);
+  }
+
+  // ---- shopping cart ---------------------------------------------------
+  function addCartBook(id) {
+    const { state, user } = A.ctx();
+    if (!user) {
+      toast('Sign in to use your shopping cart.', 'warn');
+      return A.go('#/login');
     }
-    if (outcome.reason !== 'insufficient') return toast('That purchase is not possible right now.', 'error');
-    if (outcome.suspended) { // R5.5: suspended at once, so end the session and show the popup
-      A.commit({ ...next, session: null });
-      return suspendedDialog(`Your balance is ${R.money(outcome.balance)} after a ${R.money(outcome.fine)} fine, so your account is suspended.`);
+    const result = R.addToCart(state, user.id, id);
+    if (!result.ok) {
+      const messages = {
+        'already-owned': 'You already own this book.',
+        'already-in-cart': 'This book is already in your cart.',
+        'unknown-book': 'Book not found.',
+        'not-allowed': 'You cannot add books to your cart.',
+      };
+      return toast(messages[result.reason] || 'Unable to add book.', 'warn');
     }
-    A.commit(next);
-    openDialog('Purchase refused', `<p class="notice notice--error">${icon('alert')}<span>The price is more than your balance. A ${R.money(outcome.fine)} fine was charged and the book was not bought.</span></p>
-      <p>New balance: <strong>${R.money(outcome.balance)}</strong>.</p><div class="row"><button class="btn btn--primary" data-action="close">Understood</button></div>`);
+    A.commit(result.state);
+    toast('Book added to your cart.', 'ok');
+  }
+
+  function removeCartBook(id) {
+    const { state, user } = A.ctx();
+    if (!R.isCustomer(user) || user.status !== 'active') return;
+    const result = R.removeFromCart(state, user.id, id);
+    if (!result.ok) return;
+
+    A.commit(result.state);
+    const title = $('#page-title');
+    if (title) title.focus({ preventScroll: true });
+    toast('Book removed from your cart.', 'ok');
+  }
+
+  function confirmCheckout() {
+    const { state, user } = A.ctx();
+    if (!R.isCustomer(user) || user.status !== 'active') return;
+    const summary = R.cartSummary(state, user.id);
+    if (!summary.items.length || summary.items.some(item => item.reason)) return;
+    const count = summary.items.length;
+    openDialog('Confirm checkout', `<p>You are buying <strong>${count} ${count === 1 ? 'book' : 'books'}</strong>.</p>
+      ${NS.ViewsAccount.cartTotals(user, summary)}
+      ${purchaseWarning(user, summary.total)}
+      <div class="row"><button class="btn btn--primary" data-action="confirm-checkout">Confirm checkout</button><button class="btn btn--ghost" data-action="close">Cancel</button></div>`);
+  }
+
+  function checkoutCart() {
+    const { state, user } = A.ctx();
+    if (!user) return;
+    const count = R.getCart(state, user.id).length;
+    finishPurchase(R.checkout(state, user.id, nowIso()), `${count} ${count === 1 ? 'book' : 'books'}`);
   }
 
   // ---- forms -----------------------------------------------------------
@@ -282,6 +354,10 @@
 
   // ---- delegated events ------------------------------------------------
   const ACTIONS = {
+    'add-to-cart': id => addCartBook(id),
+    'remove-from-cart': id => removeCartBook(id),
+    checkout: confirmCheckout,
+    'confirm-checkout': () => { closeDialog(); checkoutCart(); },
     close: () => closeDialog(),
     buy: id => confirmBuy(id),
     'confirm-buy': id => { closeDialog(); buy(id); },

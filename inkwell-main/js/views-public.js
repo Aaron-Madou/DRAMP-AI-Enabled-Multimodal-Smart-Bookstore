@@ -154,10 +154,18 @@
       <div id="review-feedback" role="alert"></div></form>`;
   }
 
-  function buyBlock({ user }, b) {
+  function buyBlock({ state, user }, b) {
     if (!user) return `<p class="note">${icon('lock')} <a href="#/login">Sign in</a> as a customer to buy this book.</p>`;
     if (user.type === 'SU') return `<p class="note">${icon('info')} Super-user accounts manage the store and cannot buy.</p>`;
+    if (!R.isCustomer(user) || user.status !== 'active') return '';
+    let cartAction = '';
+    if (R.getCart(state, user.id).includes(b.id)) {
+      cartAction = '<a class="btn btn--ghost" id="book-cart" href="#/cart">View cart</a>';
+    } else if (!R.hasPurchased(state, user.id, b.id)) {
+      cartAction = `<button class="btn btn--ghost" type="button" id="book-cart" data-action="add-to-cart" data-id="${b.id}">Add to cart</button>`;
+    }
     return `<button class="btn btn--primary btn--lg" data-action="buy" data-id="${b.id}">${icon('cart')}<span>Buy for ${R.money(R.priceFor(user, b))}</span></button>
+      ${cartAction}
       ${user.type === 'VC' ? '<p class="hint">VIP: 10% off applied.</p>' : ''}`;
   }
 

@@ -56,6 +56,7 @@ main:focus { outline: none; }
 /* single-row header only when nav + user chip fit; otherwise the nav wraps below and the header scrolls away */
 @media (min-width: 1400px) {
   .site-header { position: sticky; top: 0; }
-  .site-header__row { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .nav { grid-column: 2; grid-row: 1; justify-content: center; margin: 0; padding: 0; }
+  .site-header__row { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); }
+  .nav { grid-column: 2; grid-row: 1; justify-content: safe center; margin: 0; padding: 0; }
+  .nav a { padding-inline: var(--s-2); gap: var(--s-1); }
 }

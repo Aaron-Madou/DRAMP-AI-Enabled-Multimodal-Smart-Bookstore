@@ -14,7 +14,8 @@ Then open http://localhost:8000. There is nothing to install.
 
 - Four kinds of users: visitor, registered customer, VIP customer, and super-user. Each sees different pages.
 - Search the catalog by keyword, category, author, year, or a picture.
-- Buy books from an account balance. VIPs get 10% off. Overspending costs a $1 fine, and a negative balance suspends the account.
+- Buy a book from its details page, or add books to your cart and check them out together. Your cart is saved to your account in this browser.
+- Pay from your account balance. VIPs get 10% off each book. An unaffordable checkout is refused in full and costs one $1 fine. A negative balance suspends the account.
 - Rate and review books. Banned words are masked, and too many get the comment blocked and the author warned.
 - Sign in with your face through the camera. No passwords.
 - Chat and mood matcher. They answer from local store info first. If you run [Ollama](https://ollama.com) (`ollama pull llama3.2`), they also use a local AI model.
@@ -26,9 +27,9 @@ Pick a demo account on the Sign in page.
 
 | Account | Try |
 |---|---|
-| Alex Rivera | Buy four books to become VIP |
-| Priya Shah | VIP prices and chat answers |
-| Sam Lee | Buy a book to see the fine and suspension |
+| Alex Rivera | Add funds and check out four different books to become VIP |
+| Priya Shah | See the VIP discount at checkout and try the chat |
+| Sam Lee | Confirm a checkout to see the fine and suspension |
 | Morgan Ellis | Admin tools |
 
 ## Notes

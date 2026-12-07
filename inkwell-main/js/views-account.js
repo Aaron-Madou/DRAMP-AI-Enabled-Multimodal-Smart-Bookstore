@@ -1,4 +1,4 @@
-/* Sign in, registration and the customer account page (UC-03, UC-04). */
+/* Sign in, registration, account and cart views (UC-03, UC-04, UC-05). */
 (function (root) {
   'use strict';
   const NS = (root.Inkwell = root.Inkwell || {});
@@ -90,5 +90,43 @@
     </div>`;
   }
 
-  NS.ViewsAccount = { login, register, account };
+  // ---- shopping cart ---------------------------------------------------
+  function cartTotals(user, { subtotal, total }) {
+    return `<dl class="sum"><div><dt>Subtotal</dt><dd>${R.money(subtotal)}</dd></div>
+      ${user.type === 'VC' ? `<div><dt>VIP discount (${R.CONFIG.VIP_DISCOUNT * 100}%)</dt><dd>${R.money(total - subtotal)}</dd></div>` : ''}
+      <div class="sum__total"><dt>Total</dt><dd>${R.money(total)}</dd></div>
+      <div><dt>Your balance</dt><dd>${R.money(user.balance)}</dd></div></dl>`;
+  }
+
+  function cart({ state, user }) {
+    const summary = R.cartSummary(state, user.id);
+    const { items, total } = summary;
+    const head = '<header class="page-head"><h1 id="page-title" tabindex="-1">Your cart</h1></header>';
+    if (!items.length) {
+      return `${head}<div class="empty"><p>Your cart is empty.</p><a class="btn btn--primary" href="#/browse">Browse books</a></div>`;
+    }
+
+    const unavailable = items.some(item => item.reason);
+    return `${head}
+    <div class="cart">
+      <section class="panel" aria-labelledby="cart-books-h"><h2 id="cart-books-h">${items.length} ${items.length === 1 ? 'book' : 'books'}</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Book</th><th scope="col">Price</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+          ${items.map(({ id, book, price, reason }) => `<tr>
+            <td>${book ? `<a href="#/book/${id}">${esc(book.title)}</a><br><span class="muted">${esc(book.author)}</span>` : 'Unavailable book'}</td>
+            <td>${reason === 'already-owned' ? 'Already purchased' : reason ? 'Unavailable' : R.money(price)}</td>
+            <td><button class="link" type="button" data-action="remove-from-cart" data-id="${id}">Remove<span class="sr-only"> ${book ? esc(book.title) : 'unavailable book'}</span></button></td>
+          </tr>`).join('')}</tbody></table></div>
+      </section>
+      <section class="panel" aria-labelledby="cart-summary-h"><h2 id="cart-summary-h">Order summary</h2>
+        ${cartTotals(user, summary)}
+        ${unavailable ? '<p class="notice notice--warn">Remove unavailable or already purchased books to check out.</p>' : ''}
+        <div class="row">
+          <button class="btn btn--primary" type="button" id="cart-checkout" data-action="checkout"${unavailable ? ' disabled' : ''}>Checkout</button>
+          ${user.balance < total ? '<a class="btn btn--ghost" href="#/account">Add funds</a>' : ''}
+        </div>
+      </section>
+    </div>`;
+  }
+
+  NS.ViewsAccount = { login, register, account, cart, cartTotals };
 })(typeof self !== 'undefined' ? self : this);
