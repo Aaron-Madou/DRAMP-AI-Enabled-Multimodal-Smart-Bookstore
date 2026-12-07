@@ -16,6 +16,7 @@
     </div>
     <p id="cam-status" class="hint" role="status">Face data stays on this computer.</p>`;
 
+  // Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
   const voicePanel = action => `
     <div class="row">
       <button type="button" class="btn btn--ghost" data-action="${action}" id="voice-btn">Record voice sample</button>
