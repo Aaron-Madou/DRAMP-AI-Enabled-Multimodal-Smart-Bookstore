@@ -42,6 +42,11 @@
 
   const GUARDS = {
     account: { ok: u => R.isCustomer(u), to: u => (u ? '#/' : '#/login'), msg: u => (u ? 'Accounts belong to customers.' : 'Sign in to see your account.') },
+    cart: {
+      ok: u => R.isCustomer(u) && u.status === 'active',
+      to: u => (u ? '#/' : '#/login'),
+      msg: u => (u ? 'The cart is available to active customers.' : 'Sign in to see your cart.'),
+    },
     admin: { ok: u => !!u && u.type === 'SU', to: () => '#/', msg: () => 'That area is for super-users only.' },
     login: { ok: u => !u, to: () => '#/', msg: () => 'You are already signed in.' },
     register: { ok: u => !u, to: () => '#/', msg: () => 'You are already signed in.' },
@@ -64,7 +69,10 @@
 
   function renderChrome(name, user) {
     const items = [...NAV];
-    if (R.isCustomer(user)) items.push(['#/account', 'account', 'Account', 'wallet']);
+    if (R.isCustomer(user)) {
+      if (user.status === 'active') items.splice(2, 0, ['#/cart', 'cart', `Cart (${R.getCart(app.state, user.id).length})`, 'cart']);
+      items.push(['#/account', 'account', 'Account', 'wallet']);
+    }
     if (user && user.type === 'SU') items.push(['#/admin', 'admin', 'Admin', 'shield']);
     const current = name === 'book' ? 'browse' : name;
     $('#nav').innerHTML = items.map(([href, id, label, ic]) =>
@@ -76,7 +84,7 @@
       : `<a class="btn btn--ghost btn--sm session__register" href="#/register">Register</a><a class="btn btn--primary btn--sm" href="#/login">${icon('user')}<span>Sign in</span></a>`;
   }
 
-  const TITLES = { home: 'Home', browse: 'Browse', chat: 'Ask Inkwell', mood: 'Mood matcher', account: 'Your account', admin: 'Admin', login: 'Sign in', register: 'Register', book: 'Book' };
+  const TITLES = { home: 'Home', browse: 'Browse', chat: 'Ask Inkwell', mood: 'Mood matcher', account: 'Your account', cart: 'Your cart', admin: 'Admin', login: 'Sign in', register: 'Register', book: 'Book' };
 
   function renderPage({ moveFocus = false } = {}) {
     stopCamera();
@@ -92,7 +100,8 @@
     const V = { ...NS.ViewsPublic, ...NS.ViewsAccount, ...NS.ViewsAdmin };
     const pages = {
       home: () => V.home(c), browse: () => V.browse(c), book: () => V.detail(c, r.id), chat: () => V.chat(c),
-      mood: () => V.mood(c), account: () => V.account(c), admin: () => V.admin(c), login: () => V.login(c), register: () => V.register(c),
+      mood: () => V.mood(c), account: () => V.account(c), cart: () => V.cart(c),
+      admin: () => V.admin(c), login: () => V.login(c), register: () => V.register(c),
     };
     const activeId = document.activeElement && document.activeElement.id;
     $('#app').innerHTML = (pages[r.name] || pages.home)();

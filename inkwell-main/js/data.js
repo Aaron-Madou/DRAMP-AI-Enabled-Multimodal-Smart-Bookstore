@@ -34,8 +34,8 @@
 
   /** Fresh demo data. Alex has no history (shows the popular list), Sam is nearly broke (fine demo). */
   function seed() {
-    const reviewer = (id, name, type, bookId, stars, text, weight = 1, purchaser = false) =>
-      ({ id, bookId, authorKey: `seed-${id}`, authorName: name, authorType: type, stars, text, weight, purchaser, date: daysAgo(10 - (id % 8)) });
+    const reviewer = (id, name, type, bookId, stars, text, weight = 1, purchaser = false, authorKey = `seed-${id}`) =>
+      ({ id, bookId, authorKey, authorName: name, authorType: type, stars, text, weight, purchaser, date: daysAgo(10 - (id % 8)) });
     return {
       version: 2, session: null,
       users: [
@@ -53,12 +53,12 @@
         reviewer(1, 'Dana', 'RC', 7, 5, 'Atmospheric from the first letter.'),
         reviewer(2, 'Visitor', 'VS', 7, 5, 'Still creepy.'),
         reviewer(3, 'Jo', 'RC', 7, 4, 'Slow middle, great ending.'),
-        reviewer(4, 'Priya Shah', 'VC', 7, 5, 'My favourite of the gothic set.', 3, true),
+        reviewer(4, 'Priya Shah', 'VC', 7, 5, 'My favourite of the gothic set.', 3, true, 'u2'),
         reviewer(5, 'Lee', 'RC', 19, 2, 'Too short to land.'),
         reviewer(6, 'Visitor', 'VS', 19, 1, 'Did not enjoy.'),
         reviewer(7, 'Kim', 'RC', 19, 1, 'Flat.'),
         reviewer(8, 'Rowan', 'RC', 19, 2, 'Expected more.'),
-        reviewer(9, 'Priya Shah', 'VC', 1, 5, 'Sharp and funny.', 3, true),
+        reviewer(9, 'Priya Shah', 'VC', 1, 5, 'Sharp and funny.', 3, true, 'u2'),
       ],
       fines: [], reopenings: [],
       taboo: ['spam', 'scam', 'idiot', 'trash', 'stupid'],

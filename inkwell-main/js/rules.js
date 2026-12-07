@@ -49,21 +49,24 @@
   // ---- purchase (UC-05) ------------------------------------------------
   const priceFor = (user, book) =>
     user && user.type === 'VC' ? Math.round(book.price * (1 - CONFIG.VIP_DISCOUNT)) : book.price;
+  const hasPurchased = (state, userId, bookId) =>
+    state.purchases.some(p => p.userId === userId && p.bookId === bookId);
 
   function statsOf(state, userId) {
     const mine = state.purchases.filter(p => p.userId === userId);
     return { count: mine.length, spent: mine.reduce((n, p) => n + p.paid, 0) };
   }
 
-  function purchase(state, userId, bookId, now) {
-    const user = findUser(state, userId);
-    const book = state.books.find(b => b.id === bookId);
-    const refuse = reason => ({ state, outcome: { ok: false, reason } });
-    if (!book) return refuse('unknown-book');
-    if (!isCustomer(user)) return refuse('not-allowed');
-    if (user.status !== 'active') return refuse('suspended');
+  const refusedPurchase = (state, reason) => ({ state, outcome: { ok: false, reason } });
+  const totalPrice = items => items.reduce((total, item) => total + item.price, 0);
 
-    const price = priceFor(user, book);
+  /** Apply one balance check to all priced items before recording any sales. */
+  function buyBooks(state, user, items, now) {
+    const userId = user.id;
+    const price = totalPrice(items);
+    if (!Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(user.balance)) {
+      return refusedPurchase(state, 'invalid-amount');
+    }
     if (user.balance < price) { // R5.4 refuse + $1 fine, R5.5 suspend when below zero
       const balance = user.balance - CONFIG.FINE;
       const suspended = balance < 0;
@@ -74,13 +77,84 @@
         outcome: { ok: false, reason: 'insufficient', price, fine: CONFIG.FINE, balance, suspended },
       };
     }
-    const purchases = [...state.purchases, { id: nextId(state.purchases), userId, bookId, paid: price, date: now }];
-    const paidState = replaceUser({ ...state, purchases }, { ...user, balance: user.balance - price });
+    const firstId = nextId(state.purchases);
+    const sales = items.map(({ book, price: paid }, index) => ({
+      id: firstId + index, userId, bookId: book.id, paid, date: now,
+    }));
+    const paidState = { ...state, purchases: [...state.purchases, ...sales] };
     const { count, spent } = statsOf(paidState, userId);
     const promoted = user.type === 'RC' &&
       (count > CONFIG.PROMOTE_AFTER_PURCHASES || spent > CONFIG.PROMOTE_AFTER_SPENT);
-    const final = promoted ? replaceUser(paidState, { ...findUser(paidState, userId), type: 'VC' }) : paidState;
-    return { state: final, outcome: { ok: true, paid: price, balance: user.balance - price, promoted } };
+    const balance = user.balance - price;
+    const next = { ...user, balance, type: promoted ? 'VC' : user.type };
+    if (Array.isArray(user.cart)) {
+      const bought = new Set(sales.map(p => p.bookId));
+      next.cart = getCart(state, userId).filter(id => !bought.has(id));
+    }
+    return { state: replaceUser(paidState, next), outcome: { ok: true, paid: price, balance, promoted } };
+  }
+
+  function purchase(state, userId, bookId, now) {
+    const user = findUser(state, userId);
+    const book = state.books.find(b => b.id === bookId);
+    if (!book) return refusedPurchase(state, 'unknown-book');
+    if (!isCustomer(user)) return refusedPurchase(state, 'not-allowed');
+    if (user.status !== 'active') return refusedPurchase(state, 'suspended');
+    return buyBooks(state, user, [{ book, price: priceFor(user, book) }], now);
+  }
+
+  // ---- shopping cart ---------------------------------------------------
+  function getCart(state, userId) {
+    const user = findUser(state, userId);
+    if (!isCustomer(user) || !Array.isArray(user.cart)) return [];
+    return [...new Set(user.cart.filter(id => Number.isInteger(id) && id > 0))];
+  }
+
+  function addToCart(state, userId, bookId) {
+    const user = findUser(state, userId);
+    const refuse = reason => ({ state, ok: false, reason });
+    if (!isCustomer(user) || user.status !== 'active') return refuse('not-allowed');
+    if (!state.books.some(b => b.id === bookId)) return refuse('unknown-book');
+    if (hasPurchased(state, userId, bookId)) return refuse('already-owned');
+
+    const cart = getCart(state, userId);
+    if (cart.includes(bookId)) return refuse('already-in-cart');
+    return { state: replaceUser(state, { ...user, cart: [...cart, bookId] }), ok: true };
+  }
+
+  function removeFromCart(state, userId, bookId) {
+    const user = findUser(state, userId);
+    const cart = getCart(state, userId);
+    if (!cart.includes(bookId)) return { state, ok: false };
+    return { state: replaceUser(state, { ...user, cart: cart.filter(id => id !== bookId) }), ok: true };
+  }
+
+  function cartSummary(state, userId) {
+    const user = findUser(state, userId);
+    const items = getCart(state, userId).map(id => {
+      const book = state.books.find(b => b.id === id);
+      const item = { id, book, price: 0 };
+      if (!book) return { ...item, reason: 'unknown-book' };
+      if (hasPurchased(state, userId, id)) return { ...item, reason: 'already-owned' };
+      if (!Number.isSafeInteger(book.price) || book.price < 0) return { ...item, reason: 'invalid-amount' };
+      return { ...item, price: priceFor(user, book) };
+    });
+    const subtotal = items.reduce((total, item) => total + (item.reason ? 0 : item.book.price), 0);
+    return { items, subtotal, total: totalPrice(items) };
+  }
+
+  const cartTotal = (state, userId) => cartSummary(state, userId).total;
+
+  function checkout(state, userId, now) {
+    const user = findUser(state, userId);
+    if (!isCustomer(user)) return refusedPurchase(state, 'not-allowed');
+    if (user.status !== 'active') return refusedPurchase(state, 'suspended');
+
+    const { items } = cartSummary(state, userId);
+    if (!items.length) return refusedPurchase(state, 'empty-cart');
+    const unavailable = items.find(item => item.reason);
+    if (unavailable) return refusedPurchase(state, unavailable.reason);
+    return buyBooks(state, user, items, now);
   }
 
   // ---- ratings, taboo words, reviews (UC-06, UC-07) -------------------
@@ -113,12 +187,30 @@
     return { count, masked, blocked: count > CONFIG.TABOO_MASK_MAX };
   }
 
+  function hasReviewed(state, userId, bookId) {
+    const authorKey = userId || 'visitor';
+
+    return state.reviews.some(review =>
+        review.authorKey === authorKey &&
+        review.bookId === bookId
+    );
+}
+
   function addReview(state, { userId, bookId, stars, text, now }) {
     const user = userId ? findUser(state, userId) : null;
     const st = Number(stars);
     if (!Number.isInteger(st) || st < 1 || st > 5 || !state.books.some(b => b.id === bookId)) {
       return { state, outcome: { ok: false, reason: 'invalid' } };
     }
+    if (hasReviewed(state, userId, bookId)) {
+    return {
+        state,
+        outcome: {
+            ok: false,
+            reason: 'duplicate-review'
+        }
+    };
+}
     const check = tabooCheck(String(text || '').trim().slice(0, CONFIG.COMMENT_MAX), state.taboo);
 
     if (check.blocked) { // R6.4 blocked in full; R6.5 warning for RC/VC only
@@ -136,12 +228,11 @@
     const authorKey = user ? user.id : 'visitor';
     const purchaser = !!user && state.purchases.some(p => p.userId === user.id && p.bookId === bookId);
     const authorType = user ? user.type : 'VS';
-    const kept = state.reviews.filter(r => !(r.authorKey === authorKey && r.bookId === bookId));
     const review = {
       id: nextId(state.reviews), bookId, authorKey, authorName: user ? user.name : 'Visitor', authorType,
       stars: st, text: check.masked, weight: reviewWeight(authorType, purchaser), purchaser, date: now,
     };
-    return { state: { ...state, reviews: [...kept, review] }, outcome: { ok: true, blocked: false, masked: check.count } };
+    return { state: { ...state, reviews: [...state.reviews, review] }, outcome: { ok: true, blocked: false, masked: check.count } };
   }
 
   // ---- reopen suspended account (UC-08) -------------------------------
@@ -307,7 +398,8 @@
 
   return {
     CONFIG, levelOf, words, money, toCents, nextId, findUser, replaceUser, isCustomer,
-    deposit, priceFor, statsOf, purchase, reviewWeight, ratingOf, listStatus, tabooCheck, addReview,
+    deposit, priceFor, statsOf, hasPurchased, purchase, getCart, addToCart, removeFromCart, cartSummary, cartTotal, checkout,
+    reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview,
     reopen, topBooks, popularity, hexToRgb, rankByColor, searchBooks, validateBook, addBook, updateBook,
     isFinanceQuestion, retrieve, moodFallback, parseMood, financeReport,
   };
