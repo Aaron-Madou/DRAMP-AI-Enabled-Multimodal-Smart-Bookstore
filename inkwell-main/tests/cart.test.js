@@ -57,10 +57,12 @@ test('adding to a cart requires an active customer and an unowned catalog book',
 
 test('the browser store reloads legacy accounts and persists carts across account switches', () => {
   const script = new Script(readFileSync(join(__dirname, '../js/store.js'), 'utf8'));
+  const seedScript = new Script(readFileSync(join(__dirname, '../js/data.js'), 'utf8'));
   const data = new Map();
   const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const openStore = () => {
-    const self = { Inkwell: { Data: { seed: make } } };
+    const self = { Inkwell: {} };
+    seedScript.runInNewContext({ self });
     script.runInNewContext({ self, localStorage });
     return self.Inkwell.Store;
   };
@@ -70,6 +72,8 @@ test('the browser store reloads legacy accounts and persists carts across accoun
   store = openStore();
   let { state, notice } = store.load();
   assert.equal(notice, null);
+  assert.equal(state.books.length, make().books.length + 6);
+  assert.equal(state.catalogExpansion, true);
   assert.deepEqual(R.getCart(state, 'rc'), []);
   state = fillCart(state, 'rc', 1, 2);
   state = fillCart({ ...state, session: 'vc' }, 'vc', 2, 3);
