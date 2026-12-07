@@ -355,7 +355,7 @@
       const hay = `${b.title} ${b.author} ${b.category} ${b.description}`.toLowerCase();
       return terms.every(t => hay.includes(t)) &&
         (!category || b.category === category) &&
-        (!author || b. author. toLowerCase(). startsWith( author. trim(). toLowerCase())) &&
+        (!author || b.author === author) &&
         (!year || b.year === Number(year)) &&
         (!ids || ids.has(b.id));
     });
