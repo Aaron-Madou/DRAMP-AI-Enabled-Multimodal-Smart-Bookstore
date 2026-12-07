@@ -475,13 +475,119 @@
     (forms[f.dataset.form] || (() => {}))();
   });
 
-  document.addEventListener('input', e => {
-    const f = e.target.closest('form[data-form=browse]');
-    if (!f) return;
-    const d = new FormData(f);
-    app.ui.query = { q: d.get('q').trim(), category: d.get('category'), author: d.get('author'), year: d.get('year') };
-    paintResults();
+  // document.addEventListener('input', e => {
+  //   const f = e.target.closest('form[data-form=browse]');
+  //   if (!f) return;
+  //   const d = new FormData(f);
+  //   app.ui.query = { q: d.get('q').trim(), category: d.get('category'), author: d.get('author'), year: d.get('year') };
+  //   paintResults();
+  // });
+
+function filterComboList(inputId, listId, attrName, query) {
+  const list = $(listId);
+  if (!list) return;
+  const term = query.trim().toLowerCase();
+  let visible = 0;
+
+  list.querySelectorAll(`li[${attrName}]`).forEach(li => {
+    const val = li.getAttribute(attrName);
+    const match = val === '' ? term === '' : val.toLowerCase().startsWith(term);
+    li.hidden = !match;
+    if (match) visible++;
   });
+
+  list.hidden = visible === 0;
+}
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('form[data-form=browse]');
+  if (!f) return;
+
+  if (e.target.id === 'f-author') {
+    filterComboList('f-author', '#f-author-list', 'data-author', e.target.value);
+    const clearBtn = $('#f-author-clear');
+    if (clearBtn) clearBtn.hidden = e.target.value.trim() === '';
+  } else if (e.target.id === 'f-year') {
+    filterComboList('f-year', '#f-year-list', 'data-year', e.target.value);
+    const clearBtn = $('#f-year-clear');
+    if (clearBtn) clearBtn.hidden = e.target.value.trim() === '';
+  }
+
+  const d = new FormData(f);
+  app.ui.query = {
+    q: d.get('q').trim(),
+    category: d.get('category'),
+    author: d.get('author').trim(),
+    year: d.get('year').trim(),
+  };
+  paintResults();
+});
+
+document.addEventListener('focusin', e => {
+  if (e.target.id === 'f-author') filterComboList('f-author', '#f-author-list', 'data-author', e.target.value);
+  if (e.target.id === 'f-year') filterComboList('f-year', '#f-year-list', 'data-year', e.target.value);
+});
+
+document.addEventListener('focusout', e => {
+  if (e.target.id === 'f-author') {
+    const list = $('#f-author-list');
+    if (list) list.hidden = true;
+  } else if (e.target.id === 'f-year') {
+    const list = $('#f-year-list');
+    if (list) list.hidden = true;
+  }
+});
+
+document.addEventListener('mousedown', e => {
+  const authorOpt = e.target.closest('#f-author-list li[data-author]');
+  if (authorOpt) {
+    e.preventDefault();
+    const input = $('#f-author');
+    const list = $('#f-author-list');
+    if (!input) return;
+    input.value = authorOpt.dataset.author;
+    if (list) list.hidden = true;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
+
+  const yearOpt = e.target.closest('#f-year-list li[data-year]');
+  if (yearOpt) {
+    e.preventDefault();
+    const input = $('#f-year');
+    const list = $('#f-year-list');
+    if (!input) return;
+    input.value = yearOpt.dataset.year;
+    if (list) list.hidden = true;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
+
+  const clearAuthor = e.target.closest('#f-author-clear');
+  if (clearAuthor) {
+    e.preventDefault();
+    const input = $('#f-author');
+    if (!input) return;
+    input.value = '';
+    clearAuthor.hidden = true;
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
+
+  const clearYear = e.target.closest('#f-year-clear');
+  if (clearYear) {
+    e.preventDefault();
+    const input = $('#f-year');
+    if (!input) return;
+    input.value = '';
+    clearYear.hidden = true;
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+  
+  // New stuff here ^
 
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.change === 'picture') choosePicture(e.target);
