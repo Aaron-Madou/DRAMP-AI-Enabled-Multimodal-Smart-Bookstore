@@ -122,7 +122,7 @@
 ` + /* Change is here^ */ `
 
         <div class="field"><label for="f-year">Publication year</label>
-          <select id="f-year" name="year">${options([...new Set(books.map(b => b.year))].sort((a, b) => a - b), q.year, 'Any year')}</select></div>
+          <select id="f-year" name="year">${ options([... new Set( books. map( b => b. year))]. sort(( a, b) => b - a), q. year, 'Any year')}</select></div>
         <div class="field"><span class="label">Search by picture</span>
           <input id="f-pic" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" data-change="picture">
           <label for="f-pic" class="btn btn--ghost btn--block" tabindex="0" data-key-activate="f-pic">${icon('image')}<span>Choose a cover or figure</span></label>
