@@ -16,17 +16,25 @@
     </div>
     <p id="cam-status" class="hint" role="status">Face data stays on this computer.</p>`;
 
+  const voicePanel = action => `
+    <div class="row">
+      <button type="button" class="btn btn--ghost" data-action="${action}" id="voice-btn">Record voice sample</button>
+    </div>
+    <p id="voice-status" class="hint" role="status">When recording starts, say “Inkwell is my smart bookstore.”</p>`;
+
   function login({ state }) {
     return `
     <header class="page-head"><h1 id="page-title" tabindex="-1">Sign in</h1>
-      <p class="lede">There are no passwords. Look at the camera and we match your face to an account.</p></header>
+      <p class="lede">There are no passwords. Choose your camera or microphone to sign in.</p></header>
     <div class="auth">
       <section class="panel" aria-labelledby="face-h"><h2 id="face-h">Sign in with your face</h2>
         ${cameraPanel(`<button type="button" class="btn btn--primary" data-action="face-login" id="scan-btn" disabled>${icon('user')}<span>Scan my face</span></button>`)}
+        <h2>Sign in with your voice</h2>
+        ${voicePanel('voice-login')}
         <p class="auth__alt">New here? <a href="#/register">Register an account</a></p></section>
       <section class="panel" aria-labelledby="demo-h"><h2 id="demo-h">Demo accounts</h2>
-        <p class="hint">The sample accounts below have no face on file, so use a shortcut. Accounts you register yourself sign in by face.</p>
-        <ul class="demo-list">${state.users.map(u => `
+        <p class="hint">Use a sample account to try the demo.</p>
+        <ul class="demo-list">${state.users.filter(u => !u.sample && !u.voiceSample).map(u => `
           <li><button type="button" class="demo-user" data-action="demo-login" data-id="${esc(u.id)}">
             <span class="avatar" aria-hidden="true">${esc(u.name[0])}</span>
             <span class="demo-user__text"><strong>${esc(u.name)}</strong><span class="muted">${typeLabel(u.type)}${u.status === 'suspended' ? ' &middot; suspended' : ''}</span></span>
@@ -35,10 +43,10 @@
   }
 
   function register(ctx) {
-    const sampled = !!ctx.ui.pendingSample;
+    const sampled = !!(ctx.ui.pendingSample || ctx.ui.pendingVoiceSample);
     return `
     <header class="page-head"><h1 id="page-title" tabindex="-1">Create an account</h1>
-      <p class="lede">Enter your name, record a face sample, and make a first deposit. You start as a registered customer.</p></header>
+      <p class="lede">Enter your name, record a face or voice sample, and make a first deposit. You start as a registered customer.</p></header>
     <form class="auth" data-form="register" novalidate>
       <section class="panel" aria-labelledby="who-h"><h2 id="who-h">1. About you</h2>
         <div class="field"><label for="reg-name">Name</label><input id="reg-name" name="name" required maxlength="40" autocomplete="name"></div>
@@ -46,8 +54,9 @@
           <input id="reg-deposit" name="deposit" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="25.00"></div>
         <ul class="chips" aria-label="Quick amounts">${[10, 25, 50].map(n => `<li><button type="button" class="chip" data-action="fill-deposit" data-amount="${n}">$${n}</button></li>`).join('')}</ul>
         <p class="hint">Demo funds only. No card details are asked for.</p></section>
-      <section class="panel" aria-labelledby="face2-h"><h2 id="face2-h">2. Face sample</h2>
+      <section class="panel" aria-labelledby="face2-h"><h2 id="face2-h">2. Face or voice sample</h2>
         ${cameraPanel(`<button type="button" class="btn btn--primary" data-action="face-capture" id="scan-btn" disabled>${icon('check')}<span>Capture sample</span></button>`)}
+        ${voicePanel('voice-capture')}
         <p id="sample-state" class="${sampled ? 'ok' : 'hint'}">${sampled ? 'Sample captured.' : 'No sample yet.'}</p></section>
       <div class="auth__submit"><button class="btn btn--primary btn--lg" type="submit">Create account</button><div id="register-feedback" role="alert"></div></div>
     </form>`;

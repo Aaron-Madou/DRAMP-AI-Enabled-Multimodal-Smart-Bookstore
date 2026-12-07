@@ -11,12 +11,13 @@
     notice: loaded.notice,
     storageWarned: false,
     stream: null,
+    voiceRecording: null,
     lastViewKey: '',
     ui: {
       query: { q: '', category: '', author: '', year: '' }, picture: null,
       chat: [], chatBusy: false,
       mood: { status: 'idle', text: '', picks: [], offline: null },
-      adminTab: 'overview', editBookId: null, pendingSample: null, pendingBook: null,
+      adminTab: 'overview', editBookId: null, pendingSample: null, pendingVoiceSample: null, pendingBook: null,
     },
   };
 
@@ -88,7 +89,13 @@
 
   function renderPage({ moveFocus = false } = {}) {
     stopCamera();
+    app.voiceRecording?.abort();
+    app.voiceRecording = null;
     const r = route();
+    if (r.name !== 'register') {
+      app.ui.pendingSample = null;
+      app.ui.pendingVoiceSample = null;
+    }
     const user = currentUser();
     const guard = GUARDS[r.name];
     if (guard && !guard.ok(user)) {

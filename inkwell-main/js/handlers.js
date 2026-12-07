@@ -33,7 +33,7 @@
 
   function demoLogin(id) {
     const u = R.findUser(app.state, id);
-    if (!u) return;
+    if (!u || u.sample || u.voiceSample) return;
     if (u.status === 'suspended') return toast('This account is suspended. Please contact a super-user.', 'error');
     signIn(id);
   }
@@ -83,6 +83,45 @@
     app.ui.pendingSample = sig;
     $('#sample-state').className = 'ok';
     say('#sample-state', 'Sample captured.');
+  }
+
+  async function captureVoice(enrolling) {
+    const button = $('#voice-btn');
+    if (!button || app.voiceRecording) return;
+    const controller = new AbortController();
+    app.voiceRecording = controller;
+    button.disabled = true;
+    say('#voice-status', 'Waiting for microphone access…');
+    try {
+      const sample = await NS.Voice.record(controller.signal, () => {
+        say('#voice-status', 'Recording now. Say “Inkwell is my smart bookstore.”');
+      });
+      if (controller.signal.aborted) return;
+      if (!sample) return say('#voice-status', 'We did not hear enough sound. Speak clearly and try again.');
+      const hit = NS.Voice.nearest(sample, app.state.users);
+      if (enrolling) {
+        if (hit) return say('#voice-status', 'That voice already matches an account. Try signing in instead.');
+        app.ui.pendingVoiceSample = sample;
+        $('#sample-state').className = 'ok';
+        say('#sample-state', 'Sample captured.');
+        return say('#voice-status', 'Voice sample captured.');
+      }
+      if (!hit) return say('#voice-status', 'We did not recognise that voice. Try again in a quiet room.');
+      const user = R.findUser(app.state, hit.id);
+      if (user.status === 'suspended') return say('#voice-status', 'This account is suspended. Please contact a super-user.');
+      signIn(user.id);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const message = {
+        NotAllowedError: 'Microphone access was blocked. Allow it in the browser and try again.',
+        NotFoundError: 'No microphone was found. Connect one or use the camera.',
+        NotReadableError: 'The microphone could not be opened. Check whether another app is using it.',
+      }[error.name];
+      say('#voice-status', esc(message || error.message || 'The microphone could not be opened.'));
+    } finally {
+      if (app.voiceRecording === controller) app.voiceRecording = null;
+      button.disabled = false;
+    }
   }
 
   // ---- purchase (UC-05) ------------------------------------------------
@@ -239,10 +278,12 @@
     const cents = R.toCents(d.get('deposit'));
     const fail = msg => say('#register-feedback', `<p class="notice notice--error">${esc(msg)}</p>`);
     if (!name) return fail('Enter your name.');
-    if (!app.ui.pendingSample) return fail('Record a face sample first.');
+    if (app.voiceRecording) return fail('Wait for the voice recording to finish.');
+    if (!app.ui.pendingSample && !app.ui.pendingVoiceSample) return fail('Record a face or voice sample first.');
     if (!cents) return fail('Enter a first deposit greater than $0.00.');
-    const user = { id: `u${Date.now().toString(36)}`, name, type: 'RC', balance: cents, warnings: 0, status: 'active', sample: app.ui.pendingSample };
+    const user = { id: `u${Date.now().toString(36)}`, name, type: 'RC', balance: cents, warnings: 0, status: 'active', sample: app.ui.pendingSample, voiceSample: app.ui.pendingVoiceSample || null };
     app.ui.pendingSample = null;
+    app.ui.pendingVoiceSample = null;
     A.commit({ ...app.state, users: [...app.state.users, user], session: user.id }, { paint: false });
     toast(`Welcome, ${name}. Your account is ready.`, 'ok');
     A.go('#/account');
@@ -366,6 +407,7 @@
     'confirm-buy': id => { closeDialog(); buy(id); },
     logout: signOut,
     'demo-login': (id, el) => demoLogin(el.dataset.id),
+    'voice-login': () => captureVoice(false), 'voice-capture': () => captureVoice(true),
     'cam-start': startCamera, 'face-login': faceLogin, 'face-capture': faceCapture,
     'fill-deposit': (id, el) => { $('#reg-deposit').value = el.dataset.amount; },
     'fill-amount': (id, el) => { $('#dep').value = el.dataset.amount; },
