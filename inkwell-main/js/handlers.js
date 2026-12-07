@@ -13,12 +13,14 @@
 
   // ---- sign in / out ---------------------------------------------------
   function signIn(id) {
+    app.ui.chat = [];
     A.commit({ ...app.state, session: id }, { paint: false });
     const u = A.currentUser();
     toast(`Welcome back, ${u.name}.`, 'ok');
     A.go(u.type === 'SU' ? '#/admin' : '#/');
   }
   function signOut() {
+    app.ui.chat = [];
     A.commit({ ...app.state, session: null }, { paint: false });
     toast('You have signed out.');
     A.go('#/');
