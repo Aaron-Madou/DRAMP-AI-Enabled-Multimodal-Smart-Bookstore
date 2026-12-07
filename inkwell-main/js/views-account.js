@@ -48,14 +48,14 @@
     return `
     <header class="page-head"><h1 id="page-title" tabindex="-1">Create an account</h1>
       <p class="lede">Enter your name, record a face or voice sample, and make a first deposit. You start as a registered customer.</p></header>
-    <form class="auth" data-form="register" novalidate>
+    <form class="auth auth--register" data-form="register" novalidate>
       <section class="panel" aria-labelledby="who-h"><h2 id="who-h">1. About you</h2>
         <div class="field"><label for="reg-name">Name</label><input id="reg-name" name="name" required maxlength="40" autocomplete="name"></div>
         <div class="field"><label for="reg-deposit">First deposit (USD)</label>
           <input id="reg-deposit" name="deposit" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="25.00"></div>
         <ul class="chips" aria-label="Quick amounts">${[10, 25, 50].map(n => `<li><button type="button" class="chip" data-action="fill-deposit" data-amount="${n}">$${n}</button></li>`).join('')}</ul>
         <p class="hint">Demo funds only. No card details are asked for.</p></section>
-      <section class="panel" aria-labelledby="face2-h"><h2 id="face2-h">2. Face or voice sample</h2>
+      <section class="panel auth__sample" aria-labelledby="face2-h"><h2 id="face2-h">2. Face or voice sample</h2>
         ${cameraPanel(`<button type="button" class="btn btn--primary" data-action="face-capture" id="scan-btn" disabled>${icon('check')}<span>Capture sample</span></button>`)}
         ${voicePanel('voice-capture')}
         <p id="sample-state" class="${sampled ? 'ok' : 'hint'}">${sampled ? 'Sample captured.' : 'No sample yet.'}</p></section>

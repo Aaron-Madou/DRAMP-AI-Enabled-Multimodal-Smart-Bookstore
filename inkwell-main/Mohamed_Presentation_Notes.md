@@ -16,6 +16,8 @@ The suggested phrase is “Inkwell is my smart bookstore.” Using the same phra
 4. If time allows, try a silent recording to show the feedback.
 
 
+On wider screens, **Create account** sits just below the name and deposit panel. On narrow screens, it follows the sample controls.
+
 ## Verification
 
 Live microphone test by Mohamed Aboseria (@Maboseria1): I tested voice registration and sign-in in Chrome on macOS. I registered a test account by voice, signed out, and successfully signed back into the same account by voice.
