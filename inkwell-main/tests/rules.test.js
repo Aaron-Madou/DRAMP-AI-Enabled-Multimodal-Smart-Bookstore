@@ -465,3 +465,31 @@ test('finance report totals sales and fines', () => {
   assert.equal(f.fines, 100);
   assert.equal(f.count, 1);
 });
+
+// ---- reading purchased books -------------------------------------------
+test('a customer can read a book they bought', () => {
+  const s = R.purchase(make(), 'rc', 1).state;
+  assert.equal(R.canRead(s, u(s, 'rc'), 1), true);
+});
+
+test('a customer cannot read a book they have not bought', () => {
+  const s = R.purchase(make(), 'rc', 1).state;
+  assert.equal(R.canRead(s, u(s, 'rc'), 2), false);
+});
+
+test('reading is tied to the buyer, not the book', () => {
+  const s = R.purchase(make(), 'rc', 1).state;
+  assert.equal(R.canRead(s, u(s, 'vc'), 1), false);
+});
+
+test('visitors and signed-out users cannot read', () => {
+  const s = R.purchase(make(), 'rc', 1).state;
+  assert.equal(R.canRead(s, null, 1), false);
+  assert.equal(R.canRead(s, { id: 'rc', type: 'VS' }, 1), false);
+});
+
+test('a suspended customer can still read what they already bought', () => {
+  const s0 = R.purchase(make(), 'rc', 1).state;
+  const s = R.replaceUser(s0, { ...u(s0, 'rc'), status: 'suspended' });
+  assert.equal(R.canRead(s, u(s, 'rc'), 1), true);
+});
