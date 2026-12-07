@@ -106,10 +106,10 @@
           <input id="f-q" name="q" type="search" value="${esc(q.q)}" placeholder="Title, author, category, description" autocomplete="off"></div>
         <div class="field"><label for="f-cat">Category</label>
           <select id="f-cat" name="category">${options([...new Set(books.map(b => b.category))].sort(), q.category, 'All categories')}</select></div>
-      ` + /* 
-         <div class="field"><label for="f-author">Author</label>
-           <select id="f-author" name="author">${options([...new Set(books.map(b => b.author))].sort(), q.author, 'All authors')}</select></div>
-      */ `
+          
+        // <div class="field"><label for="f-author">Author</label>
+        //   <select id="f-author" name="author">${options([...new Set(books.map(b => b.author))].sort(), q.author, 'All authors')}</select></div>
+
           <div class="field"><label for="f-author">Author</label>
           <div class="author-combo">
             <input id="f-author" name="author" type="search" value="${ esc( q. author)}" placeholder="All authors" autocomplete="off">
@@ -117,7 +117,7 @@
             <li role="option" data-author="">All authors</li>
             ${[... new Set( books. map( b => b. author))]. sort(). map( a => `<li role="option" data-author="${ esc( a)}">${ esc( a)}</li>`). join('')}
             </ul></div></div>
-` + /* Change is here^ */ `
+// Change is here ^
 
         <div class="field"><label for="f-year">Publication year</label>
           <select id="f-year" name="year">${options([...new Set(books.map(b => b.year))].sort((a, b) => a - b), q.year, 'Any year')}</select></div>
