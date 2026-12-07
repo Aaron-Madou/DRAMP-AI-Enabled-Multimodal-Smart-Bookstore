@@ -11,6 +11,7 @@
     notice: loaded.notice,
     storageWarned: false,
     stream: null,
+    // Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
     voiceRecording: null,
     lastViewKey: '',
     ui: {

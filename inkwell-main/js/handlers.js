@@ -85,6 +85,7 @@
     say('#sample-state', 'Sample captured.');
   }
 
+  // Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
   async function captureVoice(enrolling) {
     const button = $('#voice-btn');
     if (!button || app.voiceRecording) return;
