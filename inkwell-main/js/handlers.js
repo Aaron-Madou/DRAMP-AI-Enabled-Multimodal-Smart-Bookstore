@@ -475,13 +475,73 @@
     (forms[f.dataset.form] || (() => {}))();
   });
 
-  document.addEventListener('input', e => {
-    const f = e.target.closest('form[data-form=browse]');
-    if (!f) return;
-    const d = new FormData(f);
-    app.ui.query = { q: d.get('q').trim(), category: d.get('category'), author: d.get('author'), year: d.get('year') };
-    paintResults();
+  // document.addEventListener('input', e => {
+  //   const f = e.target.closest('form[data-form=browse]');
+  //   if (!f) return;
+  //   const d = new FormData(f);
+  //   app.ui.query = { q: d.get('q').trim(), category: d.get('category'), author: d.get('author'), year: d.get('year') };
+  //   paintResults();
+  // });
+
+  function filterAuthorList(query) {
+  const list = $('#f-author-list');
+  if (!list) return;
+  const term = query.trim().toLowerCase();
+  let visible = 0;
+
+  list.querySelectorAll('li[data-author]').forEach(li => {
+    const author = li.dataset.author;
+    const match = author === '' ? term === '' : author.toLowerCase().startsWith(term);
+    li.hidden = !match;
+    if (match) visible++;
   });
+
+  list.hidden = visible === 0;
+}
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('form[data-form=browse]');
+  if (!f) return;
+
+  if (e.target.id === 'f-author') {
+    filterAuthorList(e.target.value);
+  }
+
+  const d = new FormData(f);
+  app.ui.query = {
+    q: d.get('q').trim(),
+    category: d.get('category'),
+    author: d.get('author').trim(),
+    year: d.get('year'),
+  };
+  paintResults();
+});
+
+document.addEventListener('focusin', e => {
+  if (e.target.id === 'f-author') filterAuthorList(e.target.value);
+});
+
+document.addEventListener('focusout', e => {
+  if (e.target.id === 'f-author') {
+    const list = $('#f-author-list');
+    if (list) list.hidden = true;
+  }
+});
+
+document.addEventListener('mousedown', e => {
+  const option = e.target.closest('#f-author-list li[data-author]');
+  if (!option) return;
+  e.preventDefault();
+  const input = $('#f-author');
+  const list = $('#f-author-list');
+  if (!input) return;
+
+  input.value = option.dataset.author;
+  if (list) list.hidden = true;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+  // New stuff here ^
 
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.change === 'picture') choosePicture(e.target);
