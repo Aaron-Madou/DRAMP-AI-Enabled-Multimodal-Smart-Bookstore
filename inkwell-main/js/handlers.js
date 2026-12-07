@@ -273,6 +273,26 @@
     toast('Deposit added.', 'ok');
   }
 
+  function submitCard(f, d) {
+    const { user } = A.ctx();
+    const res = R.addCard(app.state, user.id, Object.fromEntries(['name', 'number', 'expMonth', 'expYear'].map(k => [k, d.get(k)])));
+    if (!res.ok) {
+      const { form, expiry, ...fields } = res.errors;
+      showFieldErrors(f, expiry ? { ...fields, expMonth: expiry } : fields);
+      return say('#card-feedback', form ? `<p class="notice notice--error">${esc(form)}</p>` : '');
+    }
+    A.commit(res.state);
+    toast('Card added.', 'ok');
+  }
+
+  function removeCard(id) {
+    const { user } = A.ctx();
+    const res = R.removeCard(app.state, user.id, id);
+    if (!res.ok) return toast(res.error, 'error');
+    A.commit(res.state);
+    toast('Card removed.', 'ok');
+  }
+
   function submitRegister(d) {
     const name = String(d.get('name') || '').trim();
     const cents = R.toCents(d.get('deposit'));
@@ -403,6 +423,7 @@
     checkout: confirmCheckout,
     'confirm-checkout': () => { closeDialog(); checkoutCart(); },
     close: () => closeDialog(),
+    'remove-card': id => removeCard(id),
     buy: id => confirmBuy(id),
     'confirm-buy': id => { closeDialog(); buy(id); },
     logout: signOut,
@@ -445,7 +466,7 @@
     const forms = {
       'hero-search': () => A.go(`#/browse${d.get('q').trim() ? `?q=${encodeURIComponent(d.get('q').trim())}` : ''}`),
       browse: () => {},
-      review: () => submitReview(f, d), deposit: () => submitDeposit(d), register: () => submitRegister(d),
+      review: () => submitReview(f, d), deposit: () => submitDeposit(d), card: () => submitCard(f, d), register: () => submitRegister(d),
       chat: () => { const i = $('#chat-input'); if (app.ui.chatBusy) return; const q = i.value; i.value = ''; NS.Chat.sendChat(q); i.focus(); },
       mood: () => NS.Chat.runMood(d.get('q')), book: () => submitBook(f, d),
       reopen: () => submitReopen(f, d), taboo: () => submitTaboo(d),
