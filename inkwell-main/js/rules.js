@@ -100,6 +100,7 @@
     if (!book) return refusedPurchase(state, 'unknown-book');
     if (!isCustomer(user)) return refusedPurchase(state, 'not-allowed');
     if (user.status !== 'active') return refusedPurchase(state, 'suspended');
+    if (hasPurchased(state, userId, bookId)) return refusedPurchase(state, 'already-owned');
     return buyBooks(state, user, [{ book, price: priceFor(user, book) }], now);
   }
 

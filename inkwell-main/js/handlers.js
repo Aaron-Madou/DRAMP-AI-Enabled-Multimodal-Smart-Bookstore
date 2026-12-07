@@ -97,6 +97,7 @@
     const b = state.books.find(x => x.id === id);
     if (!user) { toast('Sign in as a customer to buy.', 'warn'); return A.go('#/login'); }
     if (!b || !R.isCustomer(user)) return;
+    if (R.hasPurchased(state, user.id, id)) return toast('You already own this book.', 'warn');
     const price = R.priceFor(user, b);
     openDialog('Confirm purchase', `<div class="dlg-book">${cover(b, 'sm')}<div><strong>${esc(b.title)}</strong><span class="muted">${esc(b.author)}</span></div></div>
       <dl class="sum"><div><dt>List price</dt><dd>${R.money(b.price)}</dd></div>
@@ -117,7 +118,7 @@
       const messages = {
         'empty-cart': 'Your cart is empty.',
         'unknown-book': 'Remove unavailable books from your cart and try again.',
-        'already-owned': 'Remove books you already own from your cart and try again.',
+        'already-owned': 'You already own this book. If it is in your cart, remove it and try again.',
         'invalid-amount': 'The purchase amount or balance is invalid.',
       };
       return toast(messages[outcome.reason] || 'That purchase is not possible right now.', 'error');
