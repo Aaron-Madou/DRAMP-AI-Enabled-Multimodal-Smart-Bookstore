@@ -42,7 +42,7 @@
         <p class="lede">Search by author, shelf, year or even a picture. Or just tell us the mood you are in.</p>
         <form class="hero-search" role="search" data-form="hero-search">
           <label class="sr-only" for="hero-q">Search the catalog</label>
-          <input id="hero-q" name="q" type="search" placeholder="Title, author or topic" autocomplete="off">
+          <input id="hero-q" name="q" type="search" placeholder="Title, author or topic" autocomplete="off" enterkeyhint="search">
           <button class="btn btn--primary" type="submit">${icon('search')}<span>Search</span></button>
         </form>
         <ul class="chips chips--wrap" aria-label="Browse by shelf">
