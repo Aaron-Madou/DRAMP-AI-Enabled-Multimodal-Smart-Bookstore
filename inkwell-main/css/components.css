@@ -84,7 +84,7 @@ input[type="color"] { width: 64px; height: 46px; padding: 2px; border: 1.5px sol
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .table-wrap--tall { max-height: 520px; overflow-y: auto; }
 th, td { text-align: left; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); font-size: var(--text-sm); vertical-align: middle; }
-th { position: sticky; top: 0; background: #f1ead9; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+th { position: sticky; top: 0; background: var(--paper-deep); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
 tr:last-child td { border-bottom: 0; }
 
 /* book cover: a typographic jacket that scales with its own width */
