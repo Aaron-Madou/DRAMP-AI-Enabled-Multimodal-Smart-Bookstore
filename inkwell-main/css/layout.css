@@ -10,7 +10,7 @@
 }
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--ink); }
 .brand:hover { color: var(--ink); }
-.brand__mark { width: 34px; height: 34px; color: var(--green); }
+.brand__mark { width: 34px; height: 34px; flex: none; color: var(--green); }
 .brand__name { font: 700 1.9rem/1 var(--font-display); letter-spacing: -0.01em; }
 .brand__sub { display: none; font: 700 0.62rem/1 var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 .brand__text { display: grid; gap: 4px; }
