@@ -17,7 +17,8 @@ Then open http://localhost:8000. There is nothing to install.
 - Buy a book from its details page, or add books to your cart and check them out together. Your cart is saved to your account in this browser.
 - Pay from your account balance. VIPs get 10% off each book. An unaffordable checkout is refused in full and costs one $1 fine. A negative balance suspends the account.
 - Rate and review books. Banned words are masked, and too many get the comment blocked and the author warned.
-- Sign in with your face through the camera. No passwords.
+- Register and sign in using the camera for face recognition or the microphone for voice recognition.
+- To use voice, click **Record voice sample**, allow microphone access, and say “Inkwell is my smart bookstore” when recording begins. Create your account, then repeat the phrase on the Sign in page. Use localhost or HTTPS and keep the same browser profile for both steps.
 - Chat and mood matcher. They answer from local store info first. If you run [Ollama](https://ollama.com) (`ollama pull llama3.2`), they also use a local AI model.
 - Admin tools: add books, manage banned words, reopen suspended accounts, view a finance report.
 
