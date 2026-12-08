@@ -60,3 +60,4 @@ main:focus { outline: none; }
   .nav { grid-column: 2; grid-row: 1; justify-content: safe center; margin: 0; padding: 0; }
   .nav a { padding-inline: var(--s-2); gap: var(--s-1); }
 }
+@media (max-width: 719px) { .nav { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); } }
