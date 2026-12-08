@@ -94,7 +94,7 @@
         </section>
         <section class="panel" aria-labelledby="cards-h"><h2 id="cards-h">Payment cards</h2>
           ${cards.length ? `<ul class="cards">${cards.map(c => `<li class="card-row"><span><strong>${esc(c.brand)}</strong> ending ${esc(c.last4)}<span class="muted"> &middot; expires ${String(c.expMonth).padStart(2, '0')}/${c.expYear}</span></span>
-            <button type="button" class="btn btn--ghost" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
+            <button type="button" class="btn btn--ghost btn--sm" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
             : '<p class="muted">No cards saved.</p>'}
           ${cards.length < R.MAX_CARDS ? `<form data-form="card" class="card-form" novalidate>
             <div class="field"><label for="card-name">Name on card</label><input id="card-name" name="name" autocomplete="cc-name" required></div>
