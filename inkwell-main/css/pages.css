@@ -13,10 +13,10 @@
 .hero-search input:focus { outline: none; }
 .hero__stack { position: relative; min-height: 300px; margin-inline: auto; width: min(100%, 460px); }
 .hero__book { position: absolute; width: 44%; transition: transform var(--base) var(--ease); }
-.hero__book--1 { left: 2%; top: 14%; transform: rotate(-8deg); z-index: 1; }
-.hero__book--2 { left: 28%; top: 0; transform: rotate(1.5deg); z-index: 3; }
+.hero__book--1 { left: 28%; top: 0; transform: rotate(1.5deg); z-index: 3; }
+.hero__book--2 { left: 2%; top: 14%; transform: rotate(-8deg); z-index: 1; }
 .hero__book--3 { left: 54%; top: 17%; transform: rotate(9deg); z-index: 2; }
-.hero__stack:hover .hero__book--1 { transform: rotate(-12deg) translateX(-8px); }
+.hero__stack:hover .hero__book--2 { transform: rotate(-12deg) translateX(-8px); }
 .hero__stack:hover .hero__book--3 { transform: rotate(13deg) translateX(8px); }
 
 .top-list { display: grid; }
