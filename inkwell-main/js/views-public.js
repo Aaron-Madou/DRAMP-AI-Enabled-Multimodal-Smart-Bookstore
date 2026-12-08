@@ -225,7 +225,7 @@
             ${x.text ? `<p>${esc(x.text)}</p>` : ''}
             ${R.canDeleteReview(state, user?.id, x.id) ? `
               <button type="button" class="btn btn--ghost btn--sm review__delete" data-action="delete-review"
-                data-id="${esc(x.id)}" aria-label="Delete Review for ${esc(b.title)}" disabled>Delete Review</button>` : ''}</li>`).join('') : '<li class="empty empty--small">No reviews yet. Be the first.</li>'}</ul>
+                data-id="${esc(x.id)}" aria-label="Delete Review for ${esc(b.title)}">Delete Review</button>` : ''}</li>`).join('') : '<li class="empty empty--small">No reviews yet. Be the first.</li>'}</ul>
       </div>
     </section>`;
   }
