@@ -51,3 +51,4 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 html { scrollbar-gutter: stable; }
 :root { color-scheme: light; }
+input, textarea, select { caret-color: var(--green); }
