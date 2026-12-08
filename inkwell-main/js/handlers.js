@@ -94,8 +94,8 @@
     button.disabled = true;
     say('#voice-status', 'Waiting for microphone access…');
     try {
-      const sample = await NS.Voice.record(controller.signal, () => {
-        say('#voice-status', 'Recording now. Say “Inkwell is my smart bookstore.”');
+      const sample = await NS.Voice.record(controller.signal, seconds => {
+        say('#voice-status', `Recording now (${seconds}s left). Say “Inkwell is my smart bookstore.”`);
       });
       if (controller.signal.aborted) return;
       if (!sample) return say('#voice-status', 'We did not hear enough sound. Speak clearly and try again.');

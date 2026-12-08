@@ -42,7 +42,7 @@
     return best;
   }
 
-  async function record(signal, onReady) {
+  async function record(signal, onProgress) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !navigator.mediaDevices?.getUserMedia) {
       throw new Error('Microphone recording needs a supported browser on localhost or HTTPS.');
@@ -60,9 +60,17 @@
       context.createMediaStreamSource(stream).connect(analyser);
       const frames = [];
       const waveform = new Float32Array(analyser.fftSize);
-      onReady();
       const deadline = performance.now() + 3000;
-      while (!signal.aborted && performance.now() < deadline) {
+      let lastSeconds = 0;
+      while (!signal.aborted) {
+        const remaining = deadline - performance.now();
+        if (remaining <= 0) break;
+        const seconds = Math.ceil(remaining / 1000);
+        if (seconds !== lastSeconds) {
+          onProgress(seconds);
+          lastSeconds = seconds;
+        }
+        if (signal.aborted) break;
         analyser.getFloatTimeDomainData(waveform);
         const rms = Math.sqrt(waveform.reduce((sum, value) => sum + value * value, 0) / waveform.length);
         const spectrum = new Float32Array(analyser.frequencyBinCount);
