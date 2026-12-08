@@ -21,6 +21,14 @@ Then open http://localhost:8000. There is nothing to install.
 - Chat and mood matcher. They answer from local store info first. If you run [Ollama](https://ollama.com) (`ollama pull llama3.2`), they also use a local AI model.
 - Admin tools: add books, manage banned words, reopen suspended accounts, view a finance report.
 
+## Delete your review
+
+Sign in to the active registered or VIP account that posted the review and open the book's detail page. Under **Readers say**, select **Delete Review** on your review, then confirm with **Delete review**. Select **Cancel** to keep it.
+
+Deleting a review removes its comment and star rating. The rating count drops by one, and the book's weighted average is recalculated from the remaining ratings. A book with no remaining ratings shows **No ratings yet**.
+
+You can post a new review for the same book after deletion. Each account can have one review per book at a time.
+
 ## Try it
 
 Pick a demo account on the Sign in page.
