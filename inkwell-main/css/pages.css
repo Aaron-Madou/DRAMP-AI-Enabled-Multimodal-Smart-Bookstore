@@ -187,3 +187,4 @@ label.btn { cursor: pointer; }
   .account { grid-template-columns: 380px minmax(0, 1fr); }
   .auth--wide { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 479px) { .hero-search .btn { padding-inline: var(--s-4); } .hero-search input { padding-left: var(--s-3); } }
