@@ -109,7 +109,7 @@
         </section>
         <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Purchase history</h2>
           ${history.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Book</th><th scope="col">Paid</th><th scope="col">Date</th></tr></thead><tbody>
-            ${history.map(p => { const b = state.books.find(x => x.id === p.bookId); return `<tr><td><a href="#/book/${p.bookId}">${esc(b ? b.title : 'Removed book')}</a></td><td>${R.money(p.paid)}</td><td>${fmtDate(p.date)}</td></tr>`; }).join('')}</tbody></table></div>`
+            ${history.map(p => { const b = state.books.find(x => x.id === p.bookId); return `<tr><td><a href="#/book/${p.bookId}">${esc(b ? b.title : 'Removed book')}</a></td><td class="nowrap">${R.money(p.paid)}</td><td class="nowrap">${fmtDate(p.date)}</td></tr>`; }).join('')}</tbody></table></div>`
             : `<div class="empty empty--small"><p>No purchases yet.</p><a class="btn btn--ghost" href="#/browse">Browse books</a></div>`}
         </section>
       </div>
