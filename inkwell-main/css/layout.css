@@ -47,7 +47,7 @@ main:focus { outline: none; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .row--end { align-items: flex-end; }
 
-@media (max-width: 479px) { .session__register { display: none; } }
+@media (max-width: 479px) { .session .session__register { display: none; } }
 @media (min-width: 720px) {
   .brand__sub { display: block; }
   .who__text { display: block; }
