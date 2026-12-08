@@ -50,3 +50,4 @@ h1:focus { outline: none; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 html { scrollbar-gutter: stable; }
+:root { color-scheme: light; }
