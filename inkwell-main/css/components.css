@@ -134,7 +134,7 @@ dialog[open] { animation: pop var(--base) var(--ease); }
 .sum div { display: flex; justify-content: space-between; gap: var(--s-4); font-size: var(--text-sm); }
 .sum__total { font-weight: 700; font-size: var(--text-base) !important; padding-top: var(--s-2); border-top: 1px solid var(--line-strong); }
 #toast {
-  position: fixed; left: 50%; bottom: var(--s-5); z-index: var(--z-toast); max-width: min(92vw, 520px); padding: var(--s-3) var(--s-5);
+  position: fixed; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-toast); max-width: min(92vw, 520px); padding: var(--s-3) var(--s-5);
   background: var(--ink); color: var(--surface); border-radius: var(--r-md); border-left: 5px solid var(--gold); box-shadow: var(--shadow-3);
   font-size: var(--text-sm); opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity var(--base), transform var(--base) var(--ease);
 }
