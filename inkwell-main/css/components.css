@@ -264,3 +264,5 @@ progress::-moz-progress-bar { background: var(--green); }
 td, th { font-variant-numeric: tabular-nums; }
 tbody tr { transition: background-color var(--fast); }
 tbody tr:hover { background: var(--green-tint); }
+.card-form input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.card-form input[type="number"]::-webkit-inner-spin-button, .card-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
