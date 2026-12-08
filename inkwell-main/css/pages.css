@@ -88,6 +88,7 @@ label.btn { cursor: pointer; }
 .review__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
 .review__top time { margin-left: auto; font-size: var(--text-sm); }
 .review p { margin: 0; color: var(--ink-soft); }
+.review p + .review__delete { margin-top: var(--s-3); }
 
 /* ---- chat ---- */
 .chat { padding: 0; overflow: hidden; margin-bottom: var(--s-4); }
