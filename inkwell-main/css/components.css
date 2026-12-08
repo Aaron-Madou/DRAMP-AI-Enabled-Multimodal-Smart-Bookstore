@@ -258,3 +258,5 @@ progress::-moz-progress-bar { background: var(--green); }
   background: #1967d2;
   color: #ffffff;
 }
+.card-form .btn { margin-top: var(--s-2); }
+.card-form #card-feedback:not(:empty) { margin-top: var(--s-3); }
