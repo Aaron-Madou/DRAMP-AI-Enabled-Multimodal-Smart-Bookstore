@@ -85,10 +85,18 @@
 
   function browseResults(ctx) {
     const { state, ui } = ctx;
-    const found = R.searchBooks(state.books, { ...ui.query, imageIds: ui.picture ? ui.picture.ids : null });
+    const imageIds = ui.picture ? ui.picture.ids : null;
+    const found = R.searchBooks(state.books, { ...ui.query, imageIds });
+    // Task #13a: nothing found for typed words? offer the closest real spelling (only if it really finds books)
+    const sug = !found.length && ui.query.q
+      ? NS.DidYouMean.suggest(state.books, ui.query.q, c => R.searchBooks(state.books, { ...ui.query, q: c, imageIds }).length > 0)
+      : null;
+    const didYouMean = sug
+      ? `<p class="did-you-mean">Did you mean <button type="button" class="link" data-action="use-suggestion" data-q="${esc(sug.query)}">${esc(sug.label)}</button>?</p>`
+      : '';
     const html = found.length
       ? `<div class="book-grid">${found.map(b => bookCard(ctx, b)).join('')}</div>`
-      : `<div class="empty"><h3>No books found</h3><p>Try fewer words, or clear a filter. Your search stays in the box so you can edit it.</p></div>`;
+      : `<div class="empty"><h3>No books found</h3>${didYouMean}<p>Try fewer words, or clear a filter. Your search stays in the box so you can edit it.</p></div>`;
     return { html, count: found.length };
   }
 
