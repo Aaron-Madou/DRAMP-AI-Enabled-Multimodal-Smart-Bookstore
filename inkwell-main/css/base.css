@@ -47,3 +47,4 @@ h1:focus { outline: none; }
 @media (max-width: 479px) { .eyebrow { letter-spacing: 0.1em; } }
 .nowrap { white-space: nowrap; }
 ::selection { background: var(--green); color: var(--surface); }
+h1, h2, h3 { text-wrap: balance; }
