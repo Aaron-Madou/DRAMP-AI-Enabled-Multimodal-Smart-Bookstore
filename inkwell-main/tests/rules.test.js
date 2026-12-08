@@ -402,6 +402,25 @@ test('purchaser reviews count double (R6.2)', () => {
   assert.equal(R.ratingOf(s, 1).count, 2);
 });
 
+test('deleting a weighted review updates the rating and count for its book', () => {
+  let s = R.purchase(make({ session: 'vc' }), 'vc', 1, 'd').state;
+  s = R.purchase(s, 'rc', 1, 'd').state;
+  const input = { bookId: 1, text: '', now: 'd' };
+  s = R.addReview(s, { ...input, userId: 'vc', stars: 2 }).state;
+  s = R.addReview(s, { ...input, userId: 'rc', stars: 5 }).state;
+  s = R.addReview(s, { ...input, userId: null, stars: 2 }).state;
+  s = R.addReview(s, { ...input, userId: 'vc', bookId: 2, stars: 4 }).state;
+  const [ownReview, ...remainingReviews] = s.reviews;
+
+  assert.deepEqual(R.ratingOf(s, 1), { count: 3, average: 3 });
+  const { state, outcome } = R.deleteReview(s, 'vc', ownReview.id);
+
+  assert.equal(outcome.ok, true);
+  assert.deepEqual(state.reviews, remainingReviews);
+  assert.deepEqual(R.ratingOf(state, 1), { count: 2, average: 4 });
+  assert.deepEqual(R.ratingOf(state, 2), { count: 1, average: 4 });
+});
+
 test('VIP ratings carry higher weight (actor definition)', () => {
   assert.ok(R.reviewWeight('VC', false) > R.reviewWeight('RC', false));
 });
@@ -436,6 +455,35 @@ test('lists recalculate: a book drops off when it no longer qualifies (R6.9)', (
   s = R.addReview(s, { userId: 'vc', bookId: 1, stars: 1, text: '', now: 'd' }).state;
   s = R.addReview(s, { userId: null, bookId: 1, stars: 1, text: '', now: 'd' }).state;
   assert.equal(R.listStatus(s, 1), '');
+});
+
+test('deletion removes books from either order list when three ratings remain', () => {
+  for (const [stars, list] of [[5, 'to-order'], [1, 'no-order']]) {
+    const s = R.addReview(make({ session: 'rc', reviews: rated(stars, 3) }), {
+      userId: 'rc', bookId: 1, stars, text: '', now: 'd',
+    }).state;
+    assert.equal(R.listStatus(s, 1), list);
+
+    const { state, outcome } = R.deleteReview(s, 'rc', s.reviews.at(-1).id);
+
+    assert.equal(outcome.ok, true);
+    assert.deepEqual(R.ratingOf(state, 1), { count: 3, average: stars });
+    assert.equal(R.listStatus(state, 1), '', list);
+  }
+});
+
+test('deleting a weighted outlier can qualify a book for either order list', () => {
+  for (const [stars, outlier, list] of [[5, 1, 'to-order'], [1, 5, 'no-order']]) {
+    const s = R.addReview(make({ session: 'vc', reviews: rated(stars, 4) }), {
+      userId: 'vc', bookId: 1, stars: outlier, text: '', now: 'd',
+    }).state;
+    assert.equal(R.listStatus(s, 1), '');
+
+    const { state, outcome } = R.deleteReview(s, 'vc', s.reviews.at(-1).id);
+
+    assert.equal(outcome.ok, true);
+    assert.equal(R.listStatus(state, 1), list);
+  }
 });
 
 // ---- reopen (UC-08) ----------------------------------------------------
