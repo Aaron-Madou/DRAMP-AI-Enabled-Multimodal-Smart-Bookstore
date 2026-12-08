@@ -459,6 +459,12 @@
     fn(Number(el.dataset.id) || el.dataset.id, el);
   });
 
+  // Group the card number in fours as it is typed.
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'card-number') return;
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})(?=.)/g, '$1 ');
+  });
+
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-form]');
     if (!f) return;
