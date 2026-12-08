@@ -84,7 +84,7 @@ input[type="color"] { width: 64px; height: 46px; padding: 2px; border: 1.5px sol
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .table-wrap--tall { max-height: 520px; overflow-y: auto; }
 th, td { text-align: left; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); font-size: var(--text-sm); vertical-align: middle; }
-th { position: sticky; top: 0; background: #f1ead9; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+th { position: sticky; top: 0; background: var(--paper-deep); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
 tr:last-child td { border-bottom: 0; }
 
 /* book cover: a typographic jacket that scales with its own width */
@@ -134,7 +134,7 @@ dialog[open] { animation: pop var(--base) var(--ease); }
 .sum div { display: flex; justify-content: space-between; gap: var(--s-4); font-size: var(--text-sm); }
 .sum__total { font-weight: 700; font-size: var(--text-base) !important; padding-top: var(--s-2); border-top: 1px solid var(--line-strong); }
 #toast {
-  position: fixed; left: 50%; bottom: var(--s-5); z-index: var(--z-toast); max-width: min(92vw, 520px); padding: var(--s-3) var(--s-5);
+  position: fixed; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-toast); max-width: min(92vw, 520px); padding: var(--s-3) var(--s-5);
   background: var(--ink); color: var(--surface); border-radius: var(--r-md); border-left: 5px solid var(--gold); box-shadow: var(--shadow-3);
   font-size: var(--text-sm); opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity var(--base), transform var(--base) var(--ease);
 }
@@ -258,3 +258,12 @@ progress::-moz-progress-bar { background: var(--green); }
   background: #1967d2;
   color: #ffffff;
 }
+.card-form .btn { margin-top: var(--s-2); }
+.card-form #card-feedback:not(:empty) { margin-top: var(--s-3); }
+.price, .balance__amount { font-variant-numeric: lining-nums tabular-nums; }
+td, th { font-variant-numeric: tabular-nums; }
+tbody tr { transition: background-color var(--fast); }
+tbody tr:hover { background: var(--green-tint); }
+.card-form input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.card-form input[type="number"]::-webkit-inner-spin-button, .card-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.card-row > span { min-width: 0; overflow-wrap: anywhere; }.chips--wrap .chip { white-space: normal; text-align: left; padding-block: var(--s-2); }

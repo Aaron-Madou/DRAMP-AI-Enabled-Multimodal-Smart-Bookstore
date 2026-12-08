@@ -2,6 +2,7 @@
 :root {
   /* colour: text pairs below all clear 4.5:1 on their usual background */
   --paper: #f5efe3;
+  --paper-deep: #f1ead9;
   --surface: #fffdf8;
   --ink: #1e1a16;
   --ink-soft: #4a433a;

@@ -10,7 +10,7 @@
 }
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--ink); }
 .brand:hover { color: var(--ink); }
-.brand__mark { width: 34px; height: 34px; color: var(--green); }
+.brand__mark { width: 34px; height: 34px; flex: none; color: var(--green); }
 .brand__name { font: 700 1.9rem/1 var(--font-display); letter-spacing: -0.01em; }
 .brand__sub { display: none; font: 700 0.62rem/1 var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 .brand__text { display: grid; gap: 4px; }
@@ -47,7 +47,7 @@ main:focus { outline: none; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .row--end { align-items: flex-end; }
 
-@media (max-width: 479px) { .session__register { display: none; } }
+@media (max-width: 479px) { .session .session__register { display: none; } }
 @media (min-width: 720px) {
   .brand__sub { display: block; }
   .who__text { display: block; }
@@ -60,3 +60,4 @@ main:focus { outline: none; }
   .nav { grid-column: 2; grid-row: 1; justify-content: safe center; margin: 0; padding: 0; }
   .nav a { padding-inline: var(--s-2); gap: var(--s-1); }
 }
+@media (max-width: 719px) { .nav { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); } }

@@ -54,7 +54,7 @@
         <div class="field"><label for="reg-deposit">First deposit (USD)</label>
           <input id="reg-deposit" name="deposit" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="25.00"></div>
         <ul class="chips" aria-label="Quick amounts">${[10, 25, 50].map(n => `<li><button type="button" class="chip" data-action="fill-deposit" data-amount="${n}">$${n}</button></li>`).join('')}</ul>
-        <p class="hint">Demo funds only. No card details are asked for.</p></section>
+        <p class="hint">Just enter an amount. No card details are asked for. You can save a card later on your account page.</p></section>
       <section class="panel auth__sample" aria-labelledby="face2-h"><h2 id="face2-h">2. Face or voice sample</h2>
         ${cameraPanel(`<button type="button" class="btn btn--primary" data-action="face-capture" id="scan-btn" disabled>${icon('check')}<span>Capture sample</span></button>`)}
         ${voicePanel('voice-capture')}
@@ -94,7 +94,7 @@
         </section>
         <section class="panel" aria-labelledby="cards-h"><h2 id="cards-h">Payment cards</h2>
           ${cards.length ? `<ul class="cards">${cards.map(c => `<li class="card-row"><span><strong>${esc(c.brand)}</strong> ending ${esc(c.last4)}<span class="muted"> &middot; expires ${String(c.expMonth).padStart(2, '0')}/${c.expYear}</span></span>
-            <button type="button" class="btn btn--ghost" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
+            <button type="button" class="btn btn--ghost btn--sm" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
             : '<p class="muted">No cards saved.</p>'}
           ${cards.length < R.MAX_CARDS ? `<form data-form="card" class="card-form" novalidate>
             <div class="field"><label for="card-name">Name on card</label><input id="card-name" name="name" autocomplete="cc-name" required></div>
@@ -109,7 +109,7 @@
         </section>
         <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Purchase history</h2>
           ${history.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Book</th><th scope="col">Paid</th><th scope="col">Date</th></tr></thead><tbody>
-            ${history.map(p => { const b = state.books.find(x => x.id === p.bookId); return `<tr><td><a href="#/book/${p.bookId}">${esc(b ? b.title : 'Removed book')}</a></td><td>${R.money(p.paid)}</td><td>${fmtDate(p.date)}</td></tr>`; }).join('')}</tbody></table></div>`
+            ${history.map(p => { const b = state.books.find(x => x.id === p.bookId); return `<tr><td><a href="#/book/${p.bookId}">${esc(b ? b.title : 'Removed book')}</a></td><td class="nowrap">${R.money(p.paid)}</td><td class="nowrap">${fmtDate(p.date)}</td></tr>`; }).join('')}</tbody></table></div>`
             : `<div class="empty empty--small"><p>No purchases yet.</p><a class="btn btn--ghost" href="#/browse">Browse books</a></div>`}
         </section>
       </div>

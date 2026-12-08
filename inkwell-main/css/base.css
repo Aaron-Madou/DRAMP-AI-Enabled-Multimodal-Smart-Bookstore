@@ -44,3 +44,12 @@ h1:focus { outline: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+@media (max-width: 479px) { .eyebrow { letter-spacing: 0.1em; } }
+.nowrap { white-space: nowrap; }
+::selection { background: var(--green); color: var(--surface); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+html { scrollbar-gutter: stable; }
+:root { color-scheme: light; }
+input, textarea, select { caret-color: var(--green); }
+a, button { -webkit-tap-highlight-color: rgb(31 93 80 / 0.15); }

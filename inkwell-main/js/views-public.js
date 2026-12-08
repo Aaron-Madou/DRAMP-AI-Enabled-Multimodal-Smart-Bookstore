@@ -42,10 +42,10 @@
         <p class="lede">Search by author, shelf, year or even a picture. Or just tell us the mood you are in.</p>
         <form class="hero-search" role="search" data-form="hero-search">
           <label class="sr-only" for="hero-q">Search the catalog</label>
-          <input id="hero-q" name="q" type="search" placeholder="Title, author or topic" autocomplete="off">
+          <input id="hero-q" name="q" type="search" placeholder="Title, author or topic" autocomplete="off" enterkeyhint="search">
           <button class="btn btn--primary" type="submit">${icon('search')}<span>Search</span></button>
         </form>
-        <ul class="chips" aria-label="Browse by shelf">
+        <ul class="chips chips--wrap" aria-label="Browse by shelf">
           ${categories.slice(0, 6).map(c => `<li><a class="chip" href="#/browse?category=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}
         </ul>
       </div>
