@@ -49,3 +49,4 @@ h1:focus { outline: none; }
 ::selection { background: var(--green); color: var(--surface); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
+html { scrollbar-gutter: stable; }
