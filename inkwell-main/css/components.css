@@ -262,3 +262,5 @@ progress::-moz-progress-bar { background: var(--green); }
 .card-form #card-feedback:not(:empty) { margin-top: var(--s-3); }
 .price, .balance__amount { font-variant-numeric: lining-nums tabular-nums; }
 td, th { font-variant-numeric: tabular-nums; }
+tbody tr { transition: background-color var(--fast); }
+tbody tr:hover { background: var(--green-tint); }
