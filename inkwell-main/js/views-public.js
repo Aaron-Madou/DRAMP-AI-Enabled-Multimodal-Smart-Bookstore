@@ -45,7 +45,7 @@
           <input id="hero-q" name="q" type="search" placeholder="Title, author or topic" autocomplete="off">
           <button class="btn btn--primary" type="submit">${icon('search')}<span>Search</span></button>
         </form>
-        <ul class="chips" aria-label="Browse by shelf">
+        <ul class="chips chips--wrap" aria-label="Browse by shelf">
           ${categories.slice(0, 6).map(c => `<li><a class="chip" href="#/browse?category=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}
         </ul>
       </div>
