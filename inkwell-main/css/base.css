@@ -52,3 +52,4 @@ p { text-wrap: pretty; }
 html { scrollbar-gutter: stable; }
 :root { color-scheme: light; }
 input, textarea, select { caret-color: var(--green); }
+a, button { -webkit-tap-highlight-color: rgb(31 93 80 / 0.15); }
