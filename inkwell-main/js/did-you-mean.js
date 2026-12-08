@@ -12,7 +12,7 @@
 
   const CONFIG = Object.freeze({
     MIN_LENGTH: 3,       // words shorter than this are never "fixed" (too easy to guess wrong)
-    SHORT_WORD: 4,       // words this short or shorter must keep their first letter
+    SHORT_WORD: 3,       // words this short or shorter must keep their first letter
   });
 
   /** Same word-splitting as the real search (rules.js `words`), so we agree on what a "word" is. */
