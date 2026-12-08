@@ -296,6 +296,19 @@
     return { state: { ...state, reviews: [...state.reviews, review] }, outcome: { ok: true, blocked: false, masked: check.count } };
   }
 
+  function canDeleteReview(state, userId, reviewId) {
+    if (!userId || userId !== state.session) return false;
+    const user = findUser(state, userId);
+    return isCustomer(user) && user.status === 'active' &&
+      state.reviews.some(review => review.id === reviewId && review.authorKey === user.id);
+  }
+
+  function deleteReview(state, userId, reviewId) {
+    if (!canDeleteReview(state, userId, reviewId)) return { state, outcome: { ok: false } };
+    const reviews = state.reviews.filter(review => review.id !== reviewId);
+    return { state: { ...state, reviews }, outcome: { ok: true } };
+  }
+
   // ---- reopen suspended account (UC-08) -------------------------------
   function reopen(state, userId, cents, now) {
     const user = findUser(state, userId);
@@ -461,7 +474,7 @@
     CONFIG, levelOf, words, money, toCents, nextId, findUser, replaceUser, isCustomer,
     MAX_CARDS, getCards, cardBrand, validateCard, addCard, removeCard,
     deposit, priceFor, statsOf, hasPurchased, canRead, purchase, getCart, addToCart, removeFromCart, cartSummary, cartTotal, checkout,
-    reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview,
+    reviewWeight, ratingOf, listStatus, tabooCheck, hasReviewed, addReview, canDeleteReview, deleteReview,
     reopen, topBooks, popularity, hexToRgb, rankByColor, searchBooks, validateBook, addBook, updateBook,
     isFinanceQuestion, retrieve, moodFallback, parseMood, financeReport,
   };

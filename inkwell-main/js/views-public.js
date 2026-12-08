@@ -222,7 +222,10 @@
           <li class="review"><div class="review__top"><strong>${esc(x.authorName)}</strong>${stars(x.stars, 1)}
             ${x.purchaser ? '<span class="badge">Bought this book</span>' : ''}${x.authorType === 'VC' ? `<span class="badge badge--vip">${icon('crown')} VIP</span>` : ''}
             <time class="muted" datetime="${esc(x.date)}">${fmtDate(x.date)}</time></div>
-            ${x.text ? `<p>${esc(x.text)}</p>` : ''}</li>`).join('') : '<li class="empty empty--small">No reviews yet. Be the first.</li>'}</ul>
+            ${x.text ? `<p>${esc(x.text)}</p>` : ''}
+            ${R.canDeleteReview(state, user?.id, x.id) ? `
+              <button type="button" class="btn btn--ghost btn--sm review__delete" data-action="delete-review"
+                data-id="${esc(x.id)}" aria-label="Delete Review for ${esc(b.title)}">Delete Review</button>` : ''}</li>`).join('') : '<li class="empty empty--small">No reviews yet. Be the first.</li>'}</ul>
       </div>
     </section>`;
   }

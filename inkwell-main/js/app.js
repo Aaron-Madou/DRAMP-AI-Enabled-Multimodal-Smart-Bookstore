@@ -25,14 +25,17 @@
   const currentUser = () => (app.state.session ? R.findUser(app.state, app.state.session) : null);
   const ctx = () => ({ state: app.state, user: currentUser(), ui: app.ui });
 
-  /** Replace state, save, and (by default) repaint the page. */
-  function commit(next, { paint = true } = {}) {
+  /** Save and replace state, then repaint by default. A required save can reject the change. */
+  function commit(next, { paint = true, requireSave = false } = {}) {
+    const saved = NS.Store.save(next);
+    if (requireSave && !saved) return false;
     app.state = next;
-    if (!NS.Store.save(next) && !app.storageWarned) {
+    if (!saved && !app.storageWarned) {
       app.storageWarned = true;
       toast('Browser storage is full or blocked, so recent changes may be lost when you close this page.', 'warn');
     }
     if (paint) renderPage();
+    return true;
   }
 
   // ---- routing ---------------------------------------------------------

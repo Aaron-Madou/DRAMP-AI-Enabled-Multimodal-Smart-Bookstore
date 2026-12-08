@@ -234,6 +234,44 @@
     finishPurchase(R.checkout(state, user.id, nowIso()), `${count} ${count === 1 ? 'book' : 'books'}`);
   }
 
+  // ---- review deletion -------------------------------------------------
+  let pendingReviewDeletion = null;
+
+  function confirmDeleteReview(id) {
+    const { state, user } = A.ctx();
+    if (!R.canDeleteReview(state, user?.id, id)) {
+      return toast('This review is unavailable for deletion.', 'error');
+    }
+
+    pendingReviewDeletion = state.reviews.find(review => review.id === id);
+    openDialog('Delete review?', `<p>This will permanently remove your review, including its comment and star rating.</p>
+      <div class="row">
+        <button type="button" class="btn btn--ghost" data-action="close" autofocus>Cancel</button>
+        <button type="button" class="btn btn--primary" data-action="confirm-delete-review" data-id="${esc(id)}">Delete review</button>
+      </div>`);
+  }
+
+  function deleteConfirmedReview(id, button) {
+    if (!button.closest('#dialog[open]')) return;
+    const review = pendingReviewDeletion;
+    pendingReviewDeletion = null;
+    closeDialog();
+
+    const { state, user } = A.ctx();
+    if (review?.id !== id || !state.reviews.includes(review)) {
+      return toast('This review has changed or been removed. Try again from the book page.', 'error');
+    }
+    const { state: next, outcome } = R.deleteReview(state, user?.id, id);
+    if (!outcome.ok) {
+      return toast('Only the active customer who wrote this review can delete it.', 'error');
+    }
+    if (!A.commit(next, { requireSave: true })) {
+      return toast('Could not save the deletion to browser storage. Try again.', 'error');
+    }
+    $('#page-title')?.focus({ preventScroll: true });
+    toast('Review deleted.', 'ok');
+  }
+
   // ---- forms -----------------------------------------------------------
   function submitReview(f, d) {
     const { user } = A.ctx();
@@ -424,6 +462,8 @@
     checkout: confirmCheckout,
     'confirm-checkout': () => { closeDialog(); checkoutCart(); },
     close: () => closeDialog(),
+    'delete-review': confirmDeleteReview,
+    'confirm-delete-review': deleteConfirmedReview,
     'remove-card': id => removeCard(id),
     buy: id => confirmBuy(id),
     'confirm-buy': id => { closeDialog(); buy(id); },
@@ -604,7 +644,9 @@ document.addEventListener('mousedown', e => {
     if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); document.getElementById(el.dataset.keyActivate).click(); }
   });
 
-  $('#dialog').addEventListener('click', e => { if (e.target === $('#dialog')) closeDialog(); });
+  const dialog = $('#dialog');
+  dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
+  dialog.addEventListener('close', () => { if (!dialog.open) pendingReviewDeletion = null; });
   $('#dialog-close').addEventListener('click', closeDialog);
 
   A.start();
