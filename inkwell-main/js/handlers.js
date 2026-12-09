@@ -65,9 +65,50 @@
     }
   }
 
-  function faceLogin() {
+  // Blink liveness check (Task #10): the face match only runs after a real blink, so a photo cannot sign in.
+  const LIVENESS_PROMPTS = {
+    waiting: 'Look at the camera with your eyes open...',
+    ready: 'Now blink once.',
+    closed: 'Blink seen, hold still...',
+  };
+  const LIVENESS_FAILURES = {
+    timeout: 'We could not see you blink. Face the camera in good light, keep your eyes open, then press the button and blink once.',
+    'multiple-faces': 'Only one face can be in front of the camera. Ask others to step aside and try again.',
+    'model-missing': 'The blink check is not set up on this computer yet (face_landmarker.task is missing from vendor/mediapipe). Use a voice sample or a demo account.',
+    unavailable: 'The blink check could not start, so face sign-in is switched off for now. Use a voice sample or a demo account.',
+  };
+  let liveBusy = false;
+  /** Runs the blink check on the camera preview. Resolves true only when a live blink was seen. */
+  async function confirmLive() {
+    if (liveBusy) return false;
+    liveBusy = true;
+    const video = $('#cam-video');
+    const stream = app.stream;
+    const scanBtn = $('#scan-btn');
+    if (scanBtn) scanBtn.disabled = true;
+    say('#cam-status', LIVENESS_PROMPTS.waiting);
+    try {
+      const res = await NS.Liveness.runBlinkCheck(video, {
+        isActive: () => app.stream === stream && video.isConnected, // camera turned off or page changed: stop
+        onPhase: s => { if (LIVENESS_PROMPTS[s.phase]) say('#cam-status', LIVENESS_PROMPTS[s.phase]); },
+      });
+      if (res.ok) { say('#cam-status', 'Blink confirmed.'); return true; }
+      if (res.reason !== 'stopped') say('#cam-status', LIVENESS_FAILURES[res.reason] || LIVENESS_FAILURES.unavailable);
+      return false;
+    } catch (e) {
+      say('#cam-status', LIVENESS_FAILURES[e && e.code] || LIVENESS_FAILURES.unavailable);
+      return false;
+    } finally {
+      liveBusy = false;
+      const btn = $('#scan-btn');
+      if (btn && app.stream) btn.disabled = false;
+    }
+  }
+
+  async function faceLogin() {
     const video = $('#cam-video');
     if (!app.stream || !video.videoWidth) return say('#cam-status', 'Turn on the camera first.');
+    if (!(await confirmLive())) return;
     const hit = NS.Biometric.nearest(NS.Biometric.frameSignature(video), app.state.users);
     if (!hit) return say('#cam-status', 'We did not recognise that face. Centre it in good light and try again.'); // R3.6: no account hints
     const u = R.findUser(app.state, hit.id);
@@ -75,9 +116,10 @@
     signIn(u.id);
   }
 
-  function faceCapture() {
+  async function faceCapture() {
     const video = $('#cam-video');
     if (!app.stream || !video.videoWidth) return say('#cam-status', 'Turn on the camera first.');
+    if (!(await confirmLive())) return say('#sample-state', 'No sample saved. Blink once when asked.');
     const sig = NS.Biometric.frameSignature(video);
     if (NS.Biometric.nearest(sig, app.state.users)) return say('#sample-state', 'That face is already registered. Sign in instead.');
     app.ui.pendingSample = sig;
@@ -408,10 +450,9 @@
 
   function submitTaboo(d) {
     const word = String(d.get('word') || '').trim().toLowerCase();
-    if (!word) return toast('Type a word to add.', 'error');
-    if (!/^[\p{L}\p{N}_]+$/u.test(word)) return toast('Use one word with letters or numbers only.', 'error');
-    if (app.state.taboo.includes(word)) return toast(`"${word}" is already on the list.`, 'error');
-    A.commit({ ...app.state, taboo: [...app.state.taboo, word] });
+    const res = NS.Taboo.add(app.state, word); // Task #14: also switches a removed file word back on
+    if (!res.ok) return toast({ empty: 'Type a word to add.', invalid: 'Use one word with letters or numbers only.', duplicate: `"${word}" is already on the list.` }[res.reason], 'error');
+    A.commit(res.state);
     toast(`Added "${word}".`, 'ok');
     const box = $('#tw'); if (box) box.focus();
   }
@@ -477,12 +518,24 @@
     'clear-chat': () => { app.ui.chat = []; A.renderPage(); },
     'mood-chip': (id, el) => { const i = $('#mood-q'); i.value = el.dataset.text; i.focus(); },
     'clear-search': () => { app.ui.query = { q: '', category: '', author: '', year: '' }; if (app.ui.picture) URL.revokeObjectURL(app.ui.picture.url); app.ui.picture = null; history.replaceState(null, '', '#/browse'); A.renderPage(); },
+    'use-suggestion': (id, el) => { app.ui.query = { ...app.ui.query, q: el.dataset.q }; const box = $('#f-q'); if (box) box.value = el.dataset.q; paintResults(); }, // Task #13a
     'clear-picture': () => { URL.revokeObjectURL(app.ui.picture.url); app.ui.picture = null; say('#picture-slot', NS.ViewsPublic.pictureChip(null)); paintResults(); },
     'admin-tab': (id, el) => { app.ui.adminTab = el.dataset.tab; app.ui.editBookId = null; A.renderPage(); },
     'edit-book': id => { app.ui.editBookId = id; A.renderPage(); const t = $('#bk-title'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } },
     'cancel-edit': () => { app.ui.editBookId = null; A.renderPage(); },
     'confirm-duplicate': () => { closeDialog(); const p = app.ui.pendingBook; if (p) saveBook(p.input, p.editId, true); },
-    'remove-taboo': (id, el) => { A.commit({ ...app.state, taboo: app.state.taboo.filter(w => w !== el.dataset.word) }); toast(`Removed "${el.dataset.word}".`); },
+    'remove-taboo': (id, el) => { // Task #14: works for added words and for words from data/taboo.txt
+      const res = NS.Taboo.remove(app.state, el.dataset.word);
+      if (!res.ok) return toast('That word is not on the list.', 'error');
+      A.commit(res.state);
+      toast(`Removed "${el.dataset.word}".`);
+    },
+    'restore-taboo': (id, el) => {
+      const res = NS.Taboo.restore(app.state, el.dataset.word);
+      if (!res.ok) return toast('That word is already on the list.', 'error');
+      A.commit(res.state);
+      toast(`Switched "${el.dataset.word}" back on.`, 'ok');
+    },
     'download-report': downloadReport,
     'reset-demo': () => openDialog('Reset demo data?', `<p>This restores the sample books, accounts and reviews and signs you out. Accounts you registered are removed.</p>
       <div class="row"><button class="btn btn--primary" data-action="confirm-reset">Reset everything</button><button class="btn btn--ghost" data-action="close">Cancel</button></div>`),
@@ -497,6 +550,15 @@
     if (el.tagName === 'A' && el.dataset.action === 'close') closeDialog(); // let the link navigate
     else e.preventDefault();
     fn(Number(el.dataset.id) || el.dataset.id, el);
+  });
+
+  // Task #14: the super-user's search box on the Taboo words page filters the list as they type.
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'tw-search') return;
+    app.ui.tabooQuery = e.target.value;
+    const list = NS.ViewsAdmin.tabooList(app.state, app.ui.tabooQuery);
+    say('#tw-count', list.count);
+    say('#tw-list', list.items);
   });
 
   // Group the card number in fours as it is typed.
@@ -649,5 +711,6 @@ document.addEventListener('mousedown', e => {
   dialog.addEventListener('close', () => { if (!dialog.open) pendingReviewDeletion = null; });
   $('#dialog-close').addEventListener('click', closeDialog);
 
+  if (NS.Taboo) NS.Taboo.load(); // Task #14: read data/taboo.txt in the background; reviews use it as soon as it arrives
   A.start();
 })(typeof self !== 'undefined' ? self : this);

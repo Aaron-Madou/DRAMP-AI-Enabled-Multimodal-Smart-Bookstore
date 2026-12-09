@@ -1,0 +1,36 @@
+# Inkwell taboo words (Task #14)
+#
+# One word per line. Blank lines and lines that start with # are ignored.
+# Keep the list short (about 20 words). Edit this file, save it and reload the page to change it.
+# No code changes are needed. The super-user can also add or switch off words on the Taboo words page.
+#
+# How a word here is matched in reviews (see js/taboo.js):
+#   - whole words only, any capitalisation, accents ignored
+#   - also caught: plural / -ed / -ing forms (idiots, scammed), stretched letters (stuuupid),
+#     number and symbol swaps (id1ot, tr@sh, $pam) and one hidden letter (st*pid)
+#   - titles and authors in the catalogue are never flagged (so "Moby-Dick" is fine)
+# Multi-word phrases are not supported; use single words.
+#
+# The shop's original five:
+spam
+scam
+idiot
+trash
+stupid
+#
+# Fifteen common insults and swear words:
+moron
+dumbass
+asshole
+bastard
+bitch
+crap
+damn
+garbage
+fuck
+shit
+piss
+slut
+whore
+retard
+jerk
