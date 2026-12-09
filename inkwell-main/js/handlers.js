@@ -305,7 +305,7 @@
     }
     const { state: next, outcome } = R.deleteReview(state, user?.id, id);
     if (!outcome.ok) {
-      return toast('Only the active customer who wrote this review can delete it.', 'error');
+      return toast('Only the active account that wrote this review can delete it.', 'error');
     }
     if (!A.commit(next, { requireSave: true })) {
       return toast('Could not save the deletion to browser storage. Try again.', 'error');

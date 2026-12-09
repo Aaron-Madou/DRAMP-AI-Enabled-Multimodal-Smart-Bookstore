@@ -23,11 +23,13 @@ Then open http://localhost:8000. There is nothing to install.
 
 ## Delete your review
 
-Sign in to the active registered or VIP account that posted the review and open the book's detail page. Under **Readers say**, select **Delete Review** on your review, then confirm with **Delete review**. Select **Cancel** to keep it.
+Registered customers (RC), VIP customers (VC), and super-users (SU) can delete a review only when signed in to the active account that posted it. Anonymous visitors cannot delete reviews.
 
-Deleting a review removes its comment and star rating. The rating count drops by one, and the book's weighted average is recalculated from the remaining ratings. A book with no remaining ratings shows **No ratings yet**.
+On the book's detail page, under **Readers say**, select **Delete Review** on your review, then confirm with **Delete review**. Select **Cancel** to keep it.
 
-You can post a new review for the same book after deletion. Each account can have one review per book at a time.
+Deleting a review removes its comment and star rating. The rating count drops by one, and the book's weighted average is recalculated from the remaining ratings. A book with no remaining ratings shows **No ratings yet**. Inkwell saves successful deletions in your browser so they persist after a reload.
+
+You can post a replacement review for the same book after deleting your previous review. Each account can have one review per book at a time.
 
 ## Try it
 
