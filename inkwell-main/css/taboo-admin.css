@@ -1,0 +1,8 @@
+/* Task #14: Taboo words admin page. Lines the Add button up with its input and styles the search box. */
+.taboo-form { align-items: flex-end; }
+.taboo-form .field { margin-bottom: 0; }
+.taboo-form .btn { flex: none; }
+.taboo-search { max-width: 420px; margin: var(--s-5) 0 var(--s-2); }
+.tag__src { font-size: var(--text-sm); color: var(--ink-soft); margin-left: var(--s-1); }
+.taboo-off { margin: var(--s-4) 0; }
+.taboo-off summary { cursor: pointer; color: var(--ink-soft); }
