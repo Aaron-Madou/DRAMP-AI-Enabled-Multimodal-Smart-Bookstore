@@ -1,0 +1,91 @@
+/* Hand-cut zine theme. Loaded last. Plain paper, black ink outlines, tangerine buttons,
+   highlighter-yellow marks, slightly uneven corners so nothing looks machine-perfect. */
+body { font-size: 1.0625rem; line-height: 1.6; background: var(--paper); }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; line-height: 1.08; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* header: plain bar, links like pencilled labels */
+.site-header { background: var(--paper); backdrop-filter: none; border-bottom: 2px solid var(--ink); }
+.site-header__row { padding-bottom: var(--s-3); }
+.brand__name { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; }
+.brand__mark { color: var(--green); }
+.brand__sub { font-family: var(--font-mono); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.nav { margin-bottom: 0; padding-bottom: 0; gap: var(--s-2); }
+.nav a { border: 2px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--ink); font-weight: 700; }
+.nav a:hover { background: var(--paper-deep); color: var(--ink); border-color: var(--ink); }
+.nav a[aria-current="page"] { background: var(--brass-tint); color: var(--ink); border-color: var(--ink); }
+
+/* buttons */
+.btn { border: var(--rule); border-radius: var(--r-sm); box-shadow: var(--shadow-1); font-weight: 700; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow-2); }
+.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.btn--primary { background: var(--green); color: #fff; border-color: var(--ink); }
+.btn--primary:hover { background: var(--green-dark); color: #fff; box-shadow: var(--shadow-2); }
+.btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+.btn--ghost:hover { background: var(--brass-tint); color: var(--ink); border-color: var(--ink); }
+.btn--danger { background: var(--error); color: #fff; }
+.btn:disabled { box-shadow: none; transform: none; }
+
+/* panels: white sheets with an ink outline */
+.panel, dialog { background: var(--surface); border: var(--rule); border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.panel > h2, .panel__head h2 { background: linear-gradient(transparent 62%, var(--brass-tint) 62%); display: inline-block; padding: 0 var(--s-1); margin-left: calc(var(--s-1) * -1); }
+dialog::backdrop { background: rgb(26 26 26 / 0.55); backdrop-filter: none; }
+
+/* forms */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]), select, textarea { border: var(--rule); border-radius: var(--r-sm); background: var(--surface); }
+input:hover, select:hover, textarea:hover { border-color: var(--ink); }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--green); outline: 0; }
+.field > label, .field > .label, .star-input legend { font-weight: 700; }
+
+/* tables */
+.table-wrap { border: var(--rule); border-radius: var(--r-md); }
+th { background: var(--brass-tint); color: var(--ink); border-bottom: 2px solid var(--ink); }
+th, td { border-bottom: 1px solid var(--line); }
+tbody tr:hover { background: var(--paper-deep); }
+.price, .balance__amount { font-family: var(--font-display); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; }
+
+/* notices, badges, chips */
+.notice { border: var(--rule); border-left-width: 6px; border-radius: var(--r-sm); }
+.notice--ok { border-left-color: var(--ok); } .notice--warn { border-left-color: var(--warn); } .notice--error { border-left-color: var(--error); }
+.badge, .chip { border: 1.5px solid var(--ink); border-radius: var(--r-sm); font-family: var(--font-body); }
+.chip { background: var(--surface); color: var(--ink); }
+.chip:hover { background: var(--brass-tint); border-color: var(--ink); color: var(--ink); }
+.badge--vip { background: var(--brass-tint); color: var(--ink); }
+
+/* book cards: plain, outlined, hover tilts a hair */
+.book-card { background: var(--surface); border: var(--rule); border-radius: var(--r-md); box-shadow: var(--shadow-2); padding: 0 0 var(--s-3); overflow: hidden; transition: transform var(--fast), box-shadow var(--fast); }
+.book-card:hover { transform: translate(-2px, -2px) rotate(-0.4deg); box-shadow: var(--shadow-3); }
+.book-card .cover, .book-card:hover .cover { box-shadow: none; transform: none; border-bottom: var(--rule); }
+.book-card__body { padding-inline: var(--s-3); }
+.book-card:hover .book-card__title { color: var(--green-dark); }
+.cover { border-radius: 0; }
+.cover__title { font-size: 13cqw !important; overflow-wrap: normal; hyphens: manual; }
+.cover--xl { border: var(--rule); box-shadow: var(--shadow-3); transform: rotate(-1deg); }
+
+/* hero: plain paper, a yellow marker under one word */
+.hero__copy h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--brass-tint) 58%); padding: 0 4px; color: var(--ink); }
+.hero__copy > p:first-child { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--green-dark); }
+.hero-search { background: var(--surface); border: var(--rule); border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
+.hero-search:focus-within { border-color: var(--ink); box-shadow: 4px 4px 0 var(--green); }
+.hero-search .btn { box-shadow: none; }
+.hero__book { border: var(--rule); border-radius: 0; box-shadow: var(--shadow-2); }
+
+/* balance: a yellow sticky-note block with ink text */
+.balance { background: var(--brass-tint); color: var(--ink); border: var(--rule); }
+.balance h2, .balance .hint, .balance .field > label, .balance .balance__amount { color: var(--ink); }
+.balance h2 { background: none; }
+.balance .chip { background: var(--surface); border: 1.5px solid var(--ink); color: var(--ink); }
+.balance .chip:hover { background: var(--paper-deep); color: var(--ink); }
+.balance .btn--primary { background: var(--green); color: #fff; border-color: var(--ink); box-shadow: var(--shadow-1); }
+.balance .btn--primary:hover { background: var(--green-dark); }
+.balance :focus-visible { outline-color: var(--ink); }
+
+/* toast, footer, banners */
+#toast { background: var(--ink); color: #fff; border: var(--rule); border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
+.site-footer { background: var(--paper); border-top: 2px solid var(--ink); color: var(--ink); }
+.site-footer a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--green); text-underline-offset: 3px; }
+.sample-done, .card-row--new { border: var(--rule); border-left-width: 6px; border-radius: var(--r-sm); }
+.card-row--new { box-shadow: none; }
+
+@media (max-width: 600px) { .brand__name { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .btn, .book-card { transition: none; } .btn:hover, .book-card:hover { transform: none; } }

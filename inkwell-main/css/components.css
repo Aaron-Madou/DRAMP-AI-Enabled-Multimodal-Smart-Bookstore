@@ -267,3 +267,9 @@ tbody tr:hover { background: var(--green-tint); }
 .card-form input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .card-form input[type="number"]::-webkit-inner-spin-button, .card-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .card-row > span { min-width: 0; overflow-wrap: anywhere; }.chips--wrap .chip { white-space: normal; text-align: left; padding-block: var(--s-2); }
+
+/* sample captured + card added: make the confirmation hard to miss */
+.sample-done { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); border-left: 4px solid var(--ok); background: var(--ok-tint); color: #0f4029; font-size: var(--text-base); }
+.sample-done::before { content: '\2713'; font-weight: 800; font-size: 1.25em; }
+.card-added { font-size: var(--text-base); }
+.card-row--new { background: var(--ok-tint); box-shadow: -4px 0 0 var(--ok); padding-inline: var(--s-3); border-radius: var(--r-sm); }
