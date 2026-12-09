@@ -518,6 +518,7 @@
     'clear-chat': () => { app.ui.chat = []; A.renderPage(); },
     'mood-chip': (id, el) => { const i = $('#mood-q'); i.value = el.dataset.text; i.focus(); },
     'clear-search': () => { app.ui.query = { q: '', category: '', author: '', year: '' }; if (app.ui.picture) URL.revokeObjectURL(app.ui.picture.url); app.ui.picture = null; history.replaceState(null, '', '#/browse'); A.renderPage(); },
+    'use-suggestion': (id, el) => { app.ui.query = { ...app.ui.query, q: el.dataset.q }; const box = $('#f-q'); if (box) box.value = el.dataset.q; paintResults(); }, // Task #13a
     'clear-picture': () => { URL.revokeObjectURL(app.ui.picture.url); app.ui.picture = null; say('#picture-slot', NS.ViewsPublic.pictureChip(null)); paintResults(); },
     'admin-tab': (id, el) => { app.ui.adminTab = el.dataset.tab; app.ui.editBookId = null; A.renderPage(); },
     'edit-book': id => { app.ui.editBookId = id; A.renderPage(); const t = $('#bk-title'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } },
