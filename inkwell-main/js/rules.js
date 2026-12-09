@@ -237,7 +237,21 @@
     return '';
   }
 
-  function tabooCheck(text, list) {
+  // Task #14: matching lives in js/taboo.js (word list file, plurals, disguised letters, protected book names).
+  const tabooEngine = () => {
+    if (typeof module === 'object' && module.exports) return require('./taboo.js');
+    const ns = typeof self !== 'undefined' ? self.Inkwell : null;
+    return (ns && ns.Taboo) || null;
+  };
+
+  /** list: the admin's words. protect: catalogue names that must never be flagged. off: words from data/taboo.txt the super-user switched off. The file words are added automatically. */
+  function tabooCheck(text, list, protect = [], off = []) {
+    const T = tabooEngine();
+    if (T) {
+      const { count, masked } = T.check(String(text), T.activeWords(list, off), { protect });
+      return { count, masked, blocked: count > CONFIG.TABOO_MASK_MAX };
+    }
+    // Engine not loaded (for example a page without taboo.js): fall back to exact whole-word matching.
     const set = new Set(list.map(w => w.toLowerCase()));
     let count = 0;
     const masked = String(text).replace(/[\p{L}\p{N}_]+/gu, w => {
@@ -272,7 +286,7 @@
         }
     };
 }
-    const check = tabooCheck(String(text || '').trim().slice(0, CONFIG.COMMENT_MAX), state.taboo);
+    const check = tabooCheck(String(text || '').trim().slice(0, CONFIG.COMMENT_MAX), state.taboo, state.books.flatMap(b => [b.title, b.author]), state.tabooOff || []);
 
     if (check.blocked) { // R6.4 blocked in full; R6.5 warning for RC/VC only
       if (!isCustomer(user)) return { state, outcome: { ok: false, blocked: true, warnings: 0 } };

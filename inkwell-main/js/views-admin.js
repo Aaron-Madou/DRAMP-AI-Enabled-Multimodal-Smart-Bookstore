@@ -67,11 +67,46 @@
         : '<div class="empty empty--small"><p>No accounts reopened yet.</p></div>'}</section>`;
   }
 
-  const taboo = ({ state }) => `<section class="panel"><h2>Taboo words</h2>
-    <form class="row row--end" data-form="taboo" novalidate><div class="field field--grow"><label for="tw">Add a word</label><input id="tw" name="word" maxlength="30" required autocomplete="off"></div>
+  const TABOO_SHOWN = 60; // a long list is shown in part; searching narrows it
+
+  /** Task #14: the word chips and the count line for the Taboo words page. Both are safe HTML. */
+  function tabooList(state, query) {
+    const total = NS.Taboo.listAll(state).length;
+    const found = NS.Taboo.search(state, query);
+    const shown = found.slice(0, TABOO_SHOWN);
+    const q = String(query || '').trim();
+    let count = !total ? 'No words are blocked.' : q ? `${found.length} of ${total} words match &ldquo;${esc(q)}&rdquo;.` : `${total} words are blocked.`;
+    if (found.length > shown.length) count += ` Showing the first ${shown.length}. Type in the search box to find the others.`;
+    const items = shown.length
+      ? shown.map(x => `<li class="tag"><span>${esc(x.word)}</span>${x.fromFile ? '<span class="tag__src" title="From data/taboo.txt">file</span>' : ''}<button type="button" data-action="remove-taboo" data-word="${esc(x.word)}" aria-label="Remove ${esc(x.word)}">${icon('x')}</button></li>`).join('')
+      : '<li class="muted">No word to show.</li>';
+    return { count, items };
+  }
+
+  const taboo = ({ state, ui }) => {
+    const q = ui.tabooQuery || '';
+    const list = tabooList(state, q);
+    const off = NS.Taboo.switchedOff(state);
+    return `<section class="panel taboo-panel"><h2>Taboo words</h2>
+    <form class="row row--end taboo-form" data-form="taboo" novalidate><div class="field field--grow"><label for="tw">Add a word</label><input id="tw" name="word" maxlength="30" required autocomplete="off"></div>
     <button class="btn btn--primary" type="submit">${icon('plus')}<span>Add</span></button></form>
-    <ul class="chips chips--wrap tag-list" aria-label="Current taboo words">${state.taboo.map(w => `<li class="tag">${esc(w)}<button type="button" data-action="remove-taboo" data-word="${esc(w)}" aria-label="Remove ${esc(w)}">${icon('x')}</button></li>`).join('')}</ul>
-    <p class="hint">Whole words only, any capitalisation. Up to ${R.CONFIG.TABOO_MASK_MAX} per comment are replaced with *. More than that blocks the comment, drops its rating and warns the author.</p></section>`;
+    <div class="field taboo-search"><label for="tw-search">Search the list</label>
+      <input id="tw-search" type="search" value="${esc(q)}" placeholder="Type part of a word, then remove it with the x" autocomplete="off"></div>
+    <p id="tw-count" class="hint" role="status">${list.count}</p>
+    <ul id="tw-list" class="chips chips--wrap tag-list" aria-label="Current taboo words">${list.items}</ul>
+    ${off.length ? `<details class="taboo-off"><summary>${off.length} ${off.length === 1 ? 'word' : 'words'} from the file switched off</summary>
+      <ul class="chips chips--wrap tag-list">${off.map(w => `<li class="tag"><span>${esc(w)}</span><button type="button" data-action="restore-taboo" data-word="${esc(w)}" aria-label="Switch ${esc(w)} back on">${icon('plus')}</button></li>`).join('')}</ul></details>` : ''}
+    <p class="hint">Whole words only, any capitalisation. Plurals and disguised spellings such as id1ot or stuuupid count too. Up to ${R.CONFIG.TABOO_MASK_MAX} per comment are replaced with *. More than that blocks the comment, drops its rating and warns the author.</p>
+    ${tabooFileNote()}</section>`;
+  };
+
+  /** Task #14: says how many words come from data/taboo.txt, or why that file is not in use. */
+  function tabooFileNote() {
+    const s = NS.Taboo ? NS.Taboo.getStatus() : { loaded: false, error: 'taboo.js is not loaded' };
+    return s.loaded
+      ? `<p class="hint">The words marked "file" come from <code>data/taboo.txt</code> (${s.count} words). Removing one here switches it off for this store; you can restore it below the list. Edit the file itself to change the list for everyone.</p>`
+      : `<p class="notice notice--warn">${icon('alert')}<span>The word file <code>data/taboo.txt</code> is not in use${s.error ? ` (${esc(s.error)})` : ''}. Only the words added here are blocked. Serve the site from http://localhost so the file can be read.</span></p>`;
+  }
 
   function lists({ state }) {
     const col = (type, title, rule) => {
@@ -92,5 +127,5 @@
       <div class="admin-body">${body}</div>`;
   }
 
-  NS.ViewsAdmin = { admin };
+  NS.ViewsAdmin = { admin, tabooList };
 })(typeof self !== 'undefined' ? self : this);
