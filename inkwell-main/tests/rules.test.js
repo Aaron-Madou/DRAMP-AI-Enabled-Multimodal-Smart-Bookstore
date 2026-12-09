@@ -332,6 +332,35 @@ test('a VIP customer can delete their own review before or after demotion', () =
   }
 });
 
+test('a super-user can delete their own review and post a replacement', () => {
+  const input = { userId: 'su', bookId: 1, stars: 5, text: 'Excellent book', now: 'd' };
+  const posted = R.addReview(make({ session: 'su' }), input).state;
+  const [{ id }] = posted.reviews;
+
+  assert.equal(R.canDeleteReview(posted, 'su', id), true);
+  const { state, outcome } = R.deleteReview(posted, 'su', id);
+  assert.equal(outcome.ok, true);
+  assert.deepEqual(state.reviews, []);
+
+  const replacement = R.addReview(state, { ...input, stars: 4, text: 'Worth reading' });
+  assert.equal(replacement.outcome.ok, true);
+  assert.equal(replacement.state.reviews.length, 1);
+  assert.equal(R.addReview(replacement.state, input).outcome.reason, 'duplicate-review');
+});
+
+test('a super-user cannot delete a review owned by another user', () => {
+  const posted = R.addReview(make({ session: 'rc' }), {
+    userId: 'rc', bookId: 1, stars: 5, text: '', now: 'd',
+  }).state;
+  const s = { ...posted, session: 'su' };
+  const [{ id }] = s.reviews;
+
+  assert.equal(R.canDeleteReview(s, 'su', id), false);
+  const result = R.deleteReview(s, 'su', id);
+  assert.equal(result.outcome.ok, false);
+  assert.equal(result.state, s);
+});
+
 test('a customer cannot delete a review owned by another customer', () => {
   const posted = R.addReview(make({ session: 'rc' }), {
     userId: 'rc', bookId: 1, stars: 5, text: 'Excellent book', now: 'd',
@@ -361,7 +390,7 @@ test('an anonymous visitor cannot delete even a visitor review', () => {
   assert.equal(result.state, s);
 });
 
-test('review deletion requires an existing, active customer in the current session', () => {
+test('review deletion requires an existing, active account in the current session', () => {
   const posted = R.addReview(make({ session: 'rc' }), {
     userId: 'rc', bookId: 1, stars: 5, text: '', now: 'd',
   }).state;
@@ -370,7 +399,7 @@ test('review deletion requires an existing, active customer in the current sessi
     ['signed-out owner', { ...posted, session: null }],
     ['missing account', { ...posted, users: [] }],
     ['suspended account', R.replaceUser(posted, user('rc', 'RC', { status: 'suspended', warnings: 3 }))],
-    ['super-user account', R.replaceUser(posted, user('rc', 'SU'))],
+    ['suspended super-user account', R.replaceUser(posted, user('rc', 'SU', { status: 'suspended' }))],
   ];
 
   for (const [description, s] of cases) {
