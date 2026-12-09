@@ -123,8 +123,9 @@
     const sig = NS.Biometric.frameSignature(video);
     if (NS.Biometric.nearest(sig, app.state.users)) return say('#sample-state', 'That face is already registered. Sign in instead.');
     app.ui.pendingSample = sig;
-    $('#sample-state').className = 'ok';
+    $('#sample-state').className = 'ok sample-done';
     say('#sample-state', 'Sample captured.');
+    $('#sample-state').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   // Voice sign-up and sign-in (Task #2) submitted and live-tested by Mohamed Aboseria (@Maboseria1).
@@ -145,7 +146,7 @@
       if (enrolling) {
         if (hit) return say('#voice-status', 'That voice already matches an account. Try signing in instead.');
         app.ui.pendingVoiceSample = sample;
-        $('#sample-state').className = 'ok';
+        $('#sample-state').className = 'ok sample-done';
         say('#sample-state', 'Sample captured.');
         return say('#voice-status', 'Voice sample captured.');
       }
@@ -363,6 +364,11 @@
       return say('#card-feedback', form ? `<p class="notice notice--error">${esc(form)}</p>` : '');
     }
     A.commit(res.state);
+    const added = R.getCards(res.state, user.id).slice(-1)[0];
+    say('#card-added', `<p class="notice notice--ok card-added">${icon('check')}<span><strong>Card added.</strong> ${esc(added.brand)} ending ${esc(added.last4)} is saved to your account.</span></p>`);
+    const row = [...document.querySelectorAll('.card-row')].pop();
+    if (row) row.classList.add('card-row--new');
+    $('#card-added')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     toast('Card added.', 'ok');
   }
 

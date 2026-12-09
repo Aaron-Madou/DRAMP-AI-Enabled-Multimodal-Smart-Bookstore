@@ -58,7 +58,7 @@
       <section class="panel auth__sample" aria-labelledby="face2-h"><h2 id="face2-h">2. Face or voice sample</h2>
         ${cameraPanel(`<button type="button" class="btn btn--primary" data-action="face-capture" id="scan-btn" disabled>${icon('check')}<span>Capture sample</span></button>`)}
         ${voicePanel('voice-capture')}
-        <p id="sample-state" class="${sampled ? 'ok' : 'hint'}">${sampled ? 'Sample captured.' : 'No sample yet.'}</p></section>
+        <p id="sample-state" class="${sampled ? 'ok sample-done' : 'hint'}">${sampled ? 'Sample captured.' : 'No sample yet.'}</p></section>
       <div class="auth__submit"><button class="btn btn--primary btn--lg" type="submit">Create account</button><div id="register-feedback" role="alert"></div></div>
     </form>`;
   }
@@ -93,6 +93,7 @@
                <progress id="vip-meter" max="${R.CONFIG.PROMOTE_AFTER_PURCHASES + 1}" value="${Math.min(st.count, R.CONFIG.PROMOTE_AFTER_PURCHASES + 1)}"></progress>`}
         </section>
         <section class="panel" aria-labelledby="cards-h"><h2 id="cards-h">Payment cards</h2>
+          <div id="card-added" role="status"></div>
           ${cards.length ? `<ul class="cards">${cards.map(c => `<li class="card-row"><span><strong>${esc(c.brand)}</strong> ending ${esc(c.last4)}<span class="muted"> &middot; expires ${String(c.expMonth).padStart(2, '0')}/${c.expYear}</span></span>
             <button type="button" class="btn btn--ghost btn--sm" data-action="remove-card" data-id="${c.id}" aria-label="Remove ${esc(c.brand)} card ending ${esc(c.last4)}">Remove</button></li>`).join('')}</ul>`
             : '<p class="muted">No cards saved.</p>'}
