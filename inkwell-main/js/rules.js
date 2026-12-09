@@ -299,7 +299,7 @@
   function canDeleteReview(state, userId, reviewId) {
     if (!userId || userId !== state.session) return false;
     const user = findUser(state, userId);
-    return isCustomer(user) && user.status === 'active' &&
+    return user?.status === 'active' && (isCustomer(user) || user.type === 'SU') &&
       state.reviews.some(review => review.id === reviewId && review.authorKey === user.id);
   }
 
