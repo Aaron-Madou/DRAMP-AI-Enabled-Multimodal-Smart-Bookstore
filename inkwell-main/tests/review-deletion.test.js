@@ -3,7 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { createContext, Script } = require('node:vm');
+const { Script } = require('node:vm');
+const { createBrowser } = require('./helpers/browser.js');
 
 const BOOK_ID = 1;
 const SECOND_BOOK_ID = 2;
@@ -17,46 +18,9 @@ const browserScripts = Object.fromEntries(
   ]),
 );
 
-// Run the real page scripts with just the DOM and storage operations they need.
 function openBook({ storage = new Map(), bookId = BOOK_ID, initialSession = VIP_ID } = {}) {
-  const elements = new Map();
-  for (const id of ['app', 'nav', 'session', 'dialog', 'dialog-title', 'dialog-body', 'dialog-close', 'toast']) {
-    elements.set(`#${id}`, {
-      innerHTML: '', textContent: '', dataset: {},
-      classList: { add() {}, remove() {} }, addEventListener() {},
-    });
-  }
-  const select = selector => elements.get(selector) ?? null;
-  const dialog = select('#dialog');
-  const dialogListeners = new Map();
-  Object.assign(dialog, {
-    open: false,
-    addEventListener: (type, listener) => dialogListeners.set(type, listener),
-    showModal() { this.open = true; },
-    close() {
-      this.open = false;
-      dialogListeners.get('close')?.();
-    },
-  });
-
-  let onClick, onSubmit;
-  const document = {
-    querySelector: select,
-    addEventListener(type, listener) {
-      if (type === 'click') onClick = listener;
-      if (type === 'submit') onSubmit = listener;
-    },
-  };
-  const localStorage = {
-    getItem: key => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, value),
-  };
-  const context = createContext({
-    self: {}, document, localStorage, URLSearchParams,
-    FormData: function (form) { return form.data; },
-    window: { addEventListener() {}, scrollTo() {} }, location: { hash: `#/book/${bookId}` },
-    setTimeout() {}, clearTimeout() {},
-  });
+  const browser = createBrowser({ storage, hash: `#/book/${bookId}` });
+  const { context, dialog, select, localStorage } = browser;
 
   for (const name of ['rules', 'data', 'store', 'ui', 'views-public']) browserScripts[name].runInContext(context);
   const { Data, Rules, Store } = context.self.Inkwell;
@@ -69,31 +33,18 @@ function openBook({ storage = new Map(), bookId = BOOK_ID, initialSession = VIP_
   browserScripts.handlers.runInContext(context);
 
   function click(action, id, insideDialog = false) {
-    const target = {
-      tagName: 'BUTTON', dataset: { action, id: id == null ? undefined : String(id) },
-      closest(selector) {
-        if (selector === '[data-action]') return this;
-        if (selector === '#dialog[open]' && insideDialog && dialog.open) return dialog;
-        return null;
-      },
-    };
-    onClick({ target, preventDefault() {} });
+    browser.click(action, { id: id == null ? undefined : String(id) }, insideDialog);
   }
 
   function reviewForm() {
     const rendered = select('#app').innerHTML.match(/<form\b[^>]*data-form="review"\s+data-id="(\d+)"/);
     assert.ok(rendered, 'The book page should show a review form.');
     const data = new FormData();
-    const target = {
-      data,
-      dataset: { form: 'review', id: rendered[1] },
-      closest(selector) { return selector === 'form[data-form]' ? this : null; },
-    };
     return {
       submit(stars, comment) {
         data.set('stars', String(stars));
         data.set('comment', comment);
-        onSubmit({ target, preventDefault() {} });
+        browser.submit({ form: 'review', id: rendered[1] }, data);
       },
     };
   }
