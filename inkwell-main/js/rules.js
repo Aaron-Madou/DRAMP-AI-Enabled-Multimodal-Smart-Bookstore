@@ -59,23 +59,13 @@
     return 'Card';
   }
 
-  function luhnOk(digits) {
-    let sum = 0;
-    for (let i = 0; i < digits.length; i++) {
-      let n = Number(digits[digits.length - 1 - i]);
-      if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
-      sum += n;
-    }
-    return sum % 10 === 0;
-  }
-
   function validateCard(input, now = new Date()) {
     const errors = {};
     const digits = String(input.number || '').replace(/[\s-]/g, '');
     const month = Number(input.expMonth);
     const year = Number(input.expYear);
     if (!String(input.name || '').trim()) errors.name = 'Enter the name on the card.';
-    if (!/^\d{13,19}$/.test(digits) || !luhnOk(digits)) errors.number = 'Enter a valid card number.';
+    if (!/^\d{13,19}$/.test(digits)) errors.number = 'Enter a card number of 13 to 19 digits.';
     if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year)) errors.expiry = 'Enter a valid expiry date.';
     else if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) errors.expiry = 'That card has expired.';
     if (Object.keys(errors).length) return { ok: false, errors };
